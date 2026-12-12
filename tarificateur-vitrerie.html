@@ -73,7 +73,7 @@
 <div class="container">
   <div class="print-only">
     <h1>Devis — Prestations de vitrerie</h1>
-    <p><strong>Client :</strong> <span id="print-client"></span></p>
+    <p><strong>Client :</strong> <span id="print-client"></span> <span id="print-type"></span></p>
     <p><strong>Date :</strong> <span id="print-date"></span> — <strong>Ville de rattachement :</strong> <span id="print-ville"></span></p>
   </div>
   <h1>Tarificateur — Prestations de vitrerie</h1>
@@ -85,6 +85,11 @@
       <div class="field">
         <label for="client">Nom du client</label>
         <input type="text" id="client" placeholder="Nom du client">
+      </div>
+      <div class="field" style="min-width:240px;">
+        <label>Type de client</label>
+        <label style="font-weight:400;"><input type="checkbox" id="type-particulier"> Particulier</label>
+        <label style="font-weight:400;"><input type="checkbox" id="type-entreprise"> Entreprise</label>
       </div>
       <div class="field">
         <label for="ville">Ville de rattachement</label>
@@ -168,8 +173,12 @@
           <input type="number" id="frais-deplacement" min="0" step="0.5">
         </div>
         <div>
-          <label for="taux-tva">Taux de TVA (%) — détail HT</label>
+          <label for="taux-tva">Taux de TVA Particulier (%) — détail HT</label>
           <input type="number" id="taux-tva" min="0" max="100" step="0.1">
+        </div>
+        <div>
+          <label for="taux-tva-entreprise">Taux de TVA Entreprise (%) — détail HT</label>
+          <input type="number" id="taux-tva-entreprise" min="0" max="100" step="0.1">
         </div>
       </div>
       <div class="supp" id="taux-villes"></div>
@@ -198,7 +207,8 @@ const TARIFS = {
   },
   dureeMinimum: 1.5,
   fraisDeplacement: 30,
-  tva: 10
+  tva: 10,
+  tvaEntreprise: 20
 };
 
 const state = {
@@ -217,7 +227,8 @@ function dureeHeures() {
 function tauxHoraireTTC() {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[state.prestation] || 0;
-  return base * (1 + maj / 100);
+  const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
+  return base * (1 + maj / 100) * bonusEntreprise;
 }
 
 function renderVilles() {
@@ -247,6 +258,7 @@ function renderTarifs() {
   el("duree-min").value = TARIFS.dureeMinimum;
   el("frais-deplacement").value = TARIFS.fraisDeplacement;
   el("taux-tva").value = TARIFS.tva;
+  el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
   el("supplements").innerHTML = TARIFS.prestations
     .map((p) => `
       <div>
@@ -263,7 +275,8 @@ function calculer() {
   const prestations = dureeFacturee * taux;
   const totalTTC = prestations + TARIFS.fraisDeplacement;
 
-  const ht = totalTTC / (1 + TARIFS.tva / 100);
+  const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
+  const ht = totalTTC / (1 + tauxTVA / 100);
   const tva = totalTTC - ht;
 
   el("temps-total").textContent = `${Math.round(dureeFacturee * 100) / 100} h (min. ${TARIFS.dureeMinimum} h)`;
@@ -271,7 +284,7 @@ function calculer() {
   el("total-prestations").textContent = eur.format(prestations);
   el("total-deplacement").textContent = eur.format(TARIFS.fraisDeplacement);
   el("total-ttc").textContent = eur.format(totalTTC);
-  el("taux-tva-affiche").textContent = TARIFS.tva;
+  el("taux-tva-affiche").textContent = tauxTVA;
   el("total-tva").textContent = eur.format(tva);
   el("total-ht").textContent = eur.format(ht);
 }
@@ -346,6 +359,14 @@ el("taux-tva").addEventListener("input", (e) => {
   calculer();
 });
 
+el("taux-tva-entreprise").addEventListener("input", (e) => {
+  TARIFS.tvaEntreprise = Number(e.target.value) || 0;
+  calculer();
+});
+
+el("type-entreprise").addEventListener("change", () => { syncPrint(); calculer(); });
+el("type-particulier").addEventListener("change", calculer);
+
 el("supplements").addEventListener("input", (e) => {
   const p = e.target.dataset.prestation;
   if (!p) return;
@@ -355,11 +376,17 @@ el("supplements").addEventListener("input", (e) => {
 
 function syncPrint() {
   el("print-client").textContent = el("client").value || "—";
+  const types = [];
+  if (el("type-particulier").checked) types.push("Particulier");
+  if (el("type-entreprise").checked) types.push("Entreprise");
+  el("print-type").textContent = types.length ? `(${types.join(" / ")})` : "";
   el("print-date").textContent = el("date").value || "—";
   el("print-ville").textContent = state.ville;
 }
 
 el("client").addEventListener("input", syncPrint);
+el("type-particulier").addEventListener("change", syncPrint);
+el("type-entreprise").addEventListener("change", syncPrint);
 el("date").addEventListener("input", syncPrint);
 el("ville").addEventListener("change", () => { syncPrint(); });
 
