@@ -307,12 +307,12 @@ el("nb-vitres").addEventListener("input", (e) => {
 
 el("m2-veranda").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("veranda-calc").value = (m2 * 2).toFixed(2).replace(".", ",");
+  el("veranda-calc").value = (m2 * 2 / 10).toFixed(2).replace(".", ",");
 });
 
 el("m2-terrasse").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("terrasse-calc").value = (m2 * 1.5).toFixed(2).replace(".", ",");
+  el("terrasse-calc").value = (m2 * 1.5 / 10).toFixed(2).replace(".", ",");
 });
 
 el("duree").addEventListener("input", (e) => {
