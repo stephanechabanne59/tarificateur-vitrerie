@@ -151,7 +151,6 @@
         </div>
       </div>
       <div class="supp" id="supplements"></div>
-      <div class="supp" id="forfaits" style="margin-top:20px;"></div>
     </details>
   </div>
 </div>
@@ -171,11 +170,6 @@ const TARIFS = {
     "Nettoyage de terrasse": 0
   },
   indemniteKm: 0.55,
-  forfaitMinimum: {
-    "Armentières": 55,
-    "Hazebrouck": 52.5,
-    "Dunkerque": 50
-  },
   tva: 10
 };
 
@@ -226,21 +220,12 @@ function renderTarifs() {
         <input type="number" min="0" step="0.5" value="${TARIFS.supplement[p]}" data-prestation="${p}">
       </div>`)
     .join("");
-  el("forfaits").innerHTML = TARIFS.villes
-    .map((v) => `
-      <div>
-        <label>Forfait minimum ${v} (€ TTC)</label>
-        <input type="number" min="0" step="0.5" value="${TARIFS.forfaitMinimum[v]}" data-ville="${v}">
-      </div>`)
-    .join("");
 }
 
 function calculer() {
   const duree = dureeHeures();
   const taux = tauxHoraireTTC();
-  const prixPrestation = duree * taux;
-  const forfait = TARIFS.forfaitMinimum[state.ville] || 0;
-  const prestations = Math.max(prixPrestation, forfait);
+  const prestations = duree * taux;
 
   const km = Number(state.km) || 0;
   const deplacement = km * TARIFS.indemniteKm;
@@ -311,13 +296,6 @@ el("supplements").addEventListener("input", (e) => {
   const p = e.target.dataset.prestation;
   if (!p) return;
   TARIFS.supplement[p] = Number(e.target.value) || 0;
-  calculer();
-});
-
-el("forfaits").addEventListener("input", (e) => {
-  const v = e.target.dataset.ville;
-  if (!v) return;
-  TARIFS.forfaitMinimum[v] = Number(e.target.value) || 0;
   calculer();
 });
 
