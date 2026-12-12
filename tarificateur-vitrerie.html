@@ -300,19 +300,23 @@ el("prestation").addEventListener("change", (e) => {
   calculer();
 });
 
+function arrondiSupTranche05(valeur) {
+  return Math.ceil(valeur * 2) / 2;
+}
+
 el("nb-vitres").addEventListener("input", (e) => {
   const nb = Number(e.target.value) || 0;
-  el("vitres-calc").value = (nb * 0.17).toFixed(2).replace(".", ",");
+  el("vitres-calc").value = arrondiSupTranche05(nb * 0.17).toFixed(2).replace(".", ",");
 });
 
 el("m2-veranda").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("veranda-calc").value = (m2 * 2 / 10).toFixed(2).replace(".", ",");
+  el("veranda-calc").value = arrondiSupTranche05(m2 * 2 / 10).toFixed(2).replace(".", ",");
 });
 
 el("m2-terrasse").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("terrasse-calc").value = (m2 * 1.5 / 10).toFixed(2).replace(".", ",");
+  el("terrasse-calc").value = arrondiSupTranche05(m2 * 1.5 / 10).toFixed(2).replace(".", ",");
 });
 
 el("duree").addEventListener("input", (e) => {
