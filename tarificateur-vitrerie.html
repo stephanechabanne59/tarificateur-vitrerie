@@ -247,7 +247,7 @@ function calculer() {
   const m = Math.round((duree - h) * 60);
   el("temps-total").textContent = `${h} h ${String(m).padStart(2, "0")}`;
   el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
-  el("prix-prestation").textContent = eur.format(prixPrestation);
+  el("prix-prestation").textContent = eur.format(prestations);
   el("total-prestations").textContent = eur.format(prestations);
   el("detail-deplacement").textContent = `(${km} km × ${TARIFS.indemniteKm} €/km)`;
   el("total-deplacement").textContent = eur.format(deplacement);
