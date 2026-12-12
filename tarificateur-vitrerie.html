@@ -94,17 +94,6 @@
         <input type="text" id="date">
       </div>
     </div>
-    <div class="row" style="margin-top:12px;">
-      <div class="field">
-        <label for="gmaps-key">Clé API Google Maps (Distance Matrix) — stockée uniquement dans ce navigateur</label>
-        <input type="password" id="gmaps-key" placeholder="Votre clé API">
-      </div>
-      <div class="field" style="min-width:280px;">
-        <label>&nbsp;</label>
-        <button class="btn" id="calculer-km">Calculer le kilométrage via Google Maps</button>
-        <div id="km-statut" style="font-size:0.8rem;color:#6b7280;margin-top:4px;"></div>
-      </div>
-    </div>
   </div>
 
   <div class="card">
@@ -330,46 +319,6 @@ el("forfaits").addEventListener("input", (e) => {
   if (!v) return;
   TARIFS.forfaitMinimum[v] = Number(e.target.value) || 0;
   calculer();
-});
-
-el("gmaps-key").value = localStorage.getItem("gmapsKey") || "";
-el("gmaps-key").addEventListener("input", (e) => {
-  localStorage.setItem("gmapsKey", e.target.value);
-});
-
-el("calculer-km").addEventListener("click", async () => {
-  const key = el("gmaps-key").value.trim();
-  const statut = el("km-statut");
-  if (!key) {
-    statut.textContent = "Saisissez d'abord votre clé API Google Maps.";
-    return;
-  }
-  if (!state.villePrestation.trim()) {
-    statut.textContent = "Saisissez d'abord la ville de la prestation.";
-    return;
-  }
-  statut.textContent = "Calcul du kilométrage en cours…";
-  try {
-    const origine = state.ville + ", France";
-    const destination = state.villePrestation.trim() + ", France";
-    const url = "https://maps.googleapis.com/maps/api/distancematrix/json?origins=" +
-      encodeURIComponent(origine) + "&destinations=" + encodeURIComponent(destination) +
-      "&mode=driving&units=metric&key=" + encodeURIComponent(key);
-    const resp = await fetch(url);
-    const data = await resp.json();
-    const element = data.rows && data.rows[0] && data.rows[0].elements[0];
-    if (data.status !== "OK" || !element || element.status !== "OK") {
-      throw new Error(data.status === "OK" ? element.status : data.status);
-    }
-    const metres = element.distance.value;
-    const kmCalcule = Math.ceil(metres / 1000);
-    el("km").value = kmCalcule;
-    state.km = kmCalcule;
-    calculer();
-    statut.textContent = `Kilométrage Google Maps : ${kmCalcule} km (${(metres / 1000).toFixed(1)} km réels, arrondi au km supérieur).`;
-  } catch (err) {
-    statut.textContent = "Calcul automatique impossible (" + err.message + ") — saisissez le kilométrage manuellement.";
-  }
 });
 
 el("imprimer").addEventListener("click", () => window.print());
