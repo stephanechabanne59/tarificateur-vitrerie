@@ -157,6 +157,11 @@
 
   <div class="card">
     <h2>Ajustement commercial</h2>
+    <div class="field" style="min-width:300px;">
+      <label>Formule</label>
+      <label style="font-weight:400;"><input type="checkbox" id="formule-demande"> Prestation à la demande</label>
+      <label style="font-weight:400;"><input type="checkbox" id="formule-saisons"> Formule 4 saisons</label>
+    </div>
   </div>
 
   <div class="card">
@@ -378,6 +383,13 @@ el("taux-tva-entreprise").addEventListener("input", (e) => {
 
 el("type-entreprise").addEventListener("change", () => { syncPrint(); calculer(); });
 el("type-particulier").addEventListener("change", calculer);
+
+el("formule-demande").addEventListener("change", (e) => {
+  if (e.target.checked) el("formule-saisons").checked = false;
+});
+el("formule-saisons").addEventListener("change", (e) => {
+  if (e.target.checked) el("formule-demande").checked = false;
+});
 
 el("supplements").addEventListener("input", (e) => {
   const p = e.target.dataset.prestation;
