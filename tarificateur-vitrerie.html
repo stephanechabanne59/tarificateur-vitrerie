@@ -151,7 +151,6 @@
       </div>
     </div>
     <div class="infos">
-      <span>Durée totale : <strong id="temps-total">1 h 00</strong></span>
       <span>Taux horaire TTC appliqué : <strong id="taux-apercu">55,00 €/h</strong></span>
     </div>
   </div>
@@ -289,7 +288,6 @@ function calculer() {
   const ht = totalTTC / (1 + tauxTVA / 100);
   const tva = totalTTC - ht;
 
-  el("temps-total").textContent = `${Math.round(dureeFacturee * 100) / 100} h (min. ${TARIFS.dureeMinimum} h)`;
   el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
   el("total-prestations").textContent = eur.format(prestations);
   el("total-deplacement").textContent = eur.format(TARIFS.fraisDeplacement);
