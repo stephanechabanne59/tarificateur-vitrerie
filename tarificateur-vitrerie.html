@@ -74,16 +74,12 @@
     <h2>Devis</h2>
     <div class="row">
       <div class="field">
-        <label for="ville">Ville de rattachement</label>
-        <select id="ville"></select>
-      </div>
-      <div class="field">
-        <label for="km">Kilométrage rattachement → prestation (km)</label>
-        <input type="number" id="km" min="0" step="1" value="0">
-      </div>
-      <div class="field">
         <label for="client">Nom du client</label>
         <input type="text" id="client" placeholder="Nom du client">
+      </div>
+      <div class="field">
+        <label for="ville">Ville de rattachement</label>
+        <select id="ville"></select>
       </div>
       <div class="field">
         <label for="date">Date</label>
@@ -118,8 +114,6 @@
   <div class="card">
     <h2>Total</h2>
     <div class="totaux">
-      <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
-      <div class="ligne"><span>Frais de déplacement <small id="detail-deplacement"></small></span><span id="total-deplacement">0,00 €</span></div>
       <div class="ligne ttc"><span>Total TTC</span><span id="total-ttc">55,00 €</span></div>
       <div class="ligne"><span>dont TVA (<span id="taux-tva-affiche">10</span> %)</span><span id="total-tva">5,00 €</span></div>
       <div class="ligne"><span>Total HT (indicatif)</span><span id="total-ht">50,00 €</span></div>
@@ -133,10 +127,6 @@
     <details>
       <summary>Modifier les tarifs</summary>
       <div class="bloc-global">
-        <div>
-          <label for="indemnite-km">Indemnité kilométrique (€/km)</label>
-          <input type="number" id="indemnite-km" min="0" step="0.01">
-        </div>
         <div>
           <label for="taux-tva">Taux de TVA (%) — détail HT</label>
           <input type="number" id="taux-tva" min="0" max="100" step="0.1">
@@ -166,13 +156,11 @@ const TARIFS = {
     "Nettoyage de véranda": 10,
     "Nettoyage de terrasse": 15
   },
-  indemniteKm: 0.55,
   tva: 10
 };
 
 const state = {
   ville: "Armentières",
-  km: 0,
   prestation: "Nettoyage de vitres",
   heures: 1,
   minutes: 0
@@ -215,7 +203,6 @@ function renderTarifs() {
         <input type="number" min="0" step="0.5" value="${TARIFS.tauxHoraire[v]}" data-ville="${v}">
       </div>`)
     .join("");
-  el("indemnite-km").value = TARIFS.indemniteKm;
   el("taux-tva").value = TARIFS.tva;
   el("supplements").innerHTML = TARIFS.prestations
     .map((p) => `
@@ -230,10 +217,7 @@ function calculer() {
   const duree = dureeHeures();
   const taux = tauxHoraireTTC();
   const prestations = duree * taux;
-
-  const km = Number(state.km) || 0;
-  const deplacement = km * TARIFS.indemniteKm;
-  const totalTTC = prestations + deplacement;
+  const totalTTC = prestations;
 
   const ht = totalTTC / (1 + TARIFS.tva / 100);
   const tva = totalTTC - ht;
@@ -243,9 +227,6 @@ function calculer() {
   el("temps-total").textContent = `${h} h ${String(m).padStart(2, "0")}`;
   el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
   el("prix-prestation").textContent = eur.format(prestations);
-  el("total-prestations").textContent = eur.format(prestations);
-  el("detail-deplacement").textContent = `(${km} km × ${TARIFS.indemniteKm} €/km)`;
-  el("total-deplacement").textContent = eur.format(deplacement);
   el("total-ttc").textContent = eur.format(totalTTC);
   el("taux-tva-affiche").textContent = TARIFS.tva;
   el("total-tva").textContent = eur.format(tva);
@@ -254,11 +235,6 @@ function calculer() {
 
 el("ville").addEventListener("change", (e) => {
   state.ville = e.target.value;
-  calculer();
-});
-
-el("km").addEventListener("input", (e) => {
-  state.km = Number(e.target.value) || 0;
   calculer();
 });
 
@@ -281,11 +257,6 @@ el("taux-villes").addEventListener("input", (e) => {
   const v = e.target.dataset.ville;
   if (!v) return;
   TARIFS.tauxHoraire[v] = Number(e.target.value) || 0;
-  calculer();
-});
-
-el("indemnite-km").addEventListener("input", (e) => {
-  TARIFS.indemniteKm = Number(e.target.value) || 0;
   calculer();
 });
 
