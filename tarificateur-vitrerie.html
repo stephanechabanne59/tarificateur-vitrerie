@@ -96,12 +96,8 @@
         <select id="prestation"></select>
       </div>
       <div class="field">
-        <label for="heures">Temps passé — heures</label>
-        <input type="number" id="heures" min="0" max="23" step="1" value="1">
-      </div>
-      <div class="field">
-        <label for="minutes">Temps passé — minutes</label>
-        <input type="number" id="minutes" min="0" max="59" step="5" value="0">
+        <label for="duree">Temps passé (heures, décimal — ex. 1,5 pour 1 h 30)</label>
+        <input type="number" id="duree" min="0" step="0.25" value="1">
       </div>
     </div>
     <div class="infos">
@@ -162,15 +158,14 @@ const TARIFS = {
 const state = {
   ville: "Armentières",
   prestation: "Nettoyage de vitres",
-  heures: 1,
-  minutes: 0
+  duree: 1
 };
 
 const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 const el = (id) => document.getElementById(id);
 
 function dureeHeures() {
-  return (Number(state.heures) || 0) + (Number(state.minutes) || 0) / 60;
+  return Number(state.duree) || 0;
 }
 
 function tauxHoraireTTC() {
@@ -222,9 +217,7 @@ function calculer() {
   const ht = totalTTC / (1 + TARIFS.tva / 100);
   const tva = totalTTC - ht;
 
-  const h = Math.floor(duree);
-  const m = Math.round((duree - h) * 60);
-  el("temps-total").textContent = `${h} h ${String(m).padStart(2, "0")}`;
+  el("temps-total").textContent = `${Math.round(duree * 100) / 100} h`;
   el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
   el("prix-prestation").textContent = eur.format(prestations);
   el("total-ttc").textContent = eur.format(totalTTC);
@@ -243,13 +236,8 @@ el("prestation").addEventListener("change", (e) => {
   calculer();
 });
 
-el("heures").addEventListener("input", (e) => {
-  state.heures = Number(e.target.value) || 0;
-  calculer();
-});
-
-el("minutes").addEventListener("input", (e) => {
-  state.minutes = Number(e.target.value) || 0;
+el("duree").addEventListener("input", (e) => {
+  state.duree = Number(e.target.value) || 0;
   calculer();
 });
 
