@@ -123,7 +123,7 @@
         <input type="number" id="m2-veranda" min="0" step="0.5" value="0">
       </div>
       <div class="field" id="bloc-veranda-calc" style="display:none;">
-        <label for="veranda-calc">m² / 2</label>
+        <label for="veranda-calc">m² × 2</label>
         <input type="text" id="veranda-calc" readonly value="0">
       </div>
       <div class="field" id="bloc-terrasse" style="display:none;">
@@ -131,7 +131,7 @@
         <input type="number" id="m2-terrasse" min="0" step="0.5" value="0">
       </div>
       <div class="field" id="bloc-terrasse-calc" style="display:none;">
-        <label for="terrasse-calc">m² / 1,5</label>
+        <label for="terrasse-calc">m² × 1,5</label>
         <input type="text" id="terrasse-calc" readonly value="0">
       </div>
     </div>
@@ -307,12 +307,12 @@ el("nb-vitres").addEventListener("input", (e) => {
 
 el("m2-veranda").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("veranda-calc").value = (m2 / 2).toFixed(2).replace(".", ",");
+  el("veranda-calc").value = (m2 * 2).toFixed(2).replace(".", ",");
 });
 
 el("m2-terrasse").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("terrasse-calc").value = (m2 / 1.5).toFixed(2).replace(".", ",");
+  el("terrasse-calc").value = (m2 * 1.5).toFixed(2).replace(".", ",");
 });
 
 el("duree").addEventListener("input", (e) => {
