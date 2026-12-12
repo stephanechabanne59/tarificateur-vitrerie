@@ -162,6 +162,10 @@
       <label style="font-weight:400;"><input type="checkbox" id="formule-demande"> Prestation à la demande</label>
       <label style="font-weight:400;"><input type="checkbox" id="formule-saisons"> Formule 4 saisons</label>
     </div>
+    <div class="field" style="min-width:220px;">
+      <label for="remise">Remise commerciale (%) — max 5 %</label>
+      <input type="number" id="remise" min="0" max="5" step="0.5" value="0">
+    </div>
   </div>
 
   <div class="card">
@@ -169,6 +173,7 @@
     <div class="totaux">
       <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
       <div class="ligne"><span>Frais de déplacement (forfait)</span><span id="total-deplacement">30,00 €</span></div>
+      <div class="ligne"><span>Remise commerciale (<span id="remise-affiche">0</span> %)</span><span id="total-remise">- 0,00 €</span></div>
       <div class="ligne ttc"><span>Total TTC</span><span id="total-ttc">85,00 €</span></div>
       <div class="ligne"><span>dont TVA (<span id="taux-tva-affiche">10</span> %)</span><span id="total-tva">5,00 €</span></div>
       <div class="ligne"><span>Total HT (indicatif)</span><span id="total-ht">50,00 €</span></div>
@@ -225,6 +230,7 @@ const TARIFS = {
   },
   dureeMinimum: 1.5,
   fraisDeplacement: 30,
+  remiseMax: 5,
   tva: 10,
   tvaEntreprise: 20
 };
@@ -232,7 +238,8 @@ const TARIFS = {
 const state = {
   ville: "Armentières",
   prestation: "Nettoyage de vitres",
-  duree: 1
+  duree: 1,
+  remise: 0
 };
 
 const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
@@ -292,7 +299,8 @@ function calculer() {
   const taux = tauxHoraireTTC();
   const dureeFacturee = Math.max(duree, TARIFS.dureeMinimum);
   const prestations = dureeFacturee * taux;
-  const totalTTC = prestations + TARIFS.fraisDeplacement;
+  const remise = (prestations + TARIFS.fraisDeplacement) * (state.remise / 100);
+  const totalTTC = prestations + TARIFS.fraisDeplacement - remise;
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
@@ -301,6 +309,8 @@ function calculer() {
   el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
   el("total-prestations").textContent = eur.format(prestations);
   el("total-deplacement").textContent = eur.format(TARIFS.fraisDeplacement);
+  el("remise-affiche").textContent = state.remise;
+  el("total-remise").textContent = "- " + eur.format(remise);
   el("total-ttc").textContent = eur.format(totalTTC);
   el("taux-tva-affiche").textContent = tauxTVA;
   el("total-tva").textContent = eur.format(tva);
@@ -393,6 +403,12 @@ el("formule-saisons").addEventListener("change", (e) => {
   calculer();
 });
 el("formule-demande").addEventListener("change", calculer);
+
+el("remise").addEventListener("input", (e) => {
+  state.remise = Math.min(TARIFS.remiseMax, Math.max(0, Number(e.target.value) || 0));
+  e.target.value = state.remise;
+  calculer();
+});
 
 el("supplements").addEventListener("input", (e) => {
   const p = e.target.dataset.prestation;
