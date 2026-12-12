@@ -246,7 +246,8 @@ function tauxHoraireTTC() {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[state.prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
-  return base * (1 + maj / 100) * bonusEntreprise;
+  const remiseSaisons = el("formule-saisons").checked ? 0.85 : 1;
+  return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons;
 }
 
 function renderVilles() {
@@ -389,7 +390,9 @@ el("formule-demande").addEventListener("change", (e) => {
 });
 el("formule-saisons").addEventListener("change", (e) => {
   if (e.target.checked) el("formule-demande").checked = false;
+  calculer();
 });
+el("formule-demande").addEventListener("change", calculer);
 
 el("supplements").addEventListener("input", (e) => {
   const p = e.target.dataset.prestation;
