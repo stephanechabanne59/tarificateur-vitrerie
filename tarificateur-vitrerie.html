@@ -78,15 +78,11 @@
         <select id="ville"></select>
       </div>
       <div class="field">
-        <label for="ville-prestation">Ville de la prestation</label>
-        <input type="text" id="ville-prestation" placeholder="Ex. Lille">
-      </div>
-      <div class="field">
         <label for="km">Kilométrage rattachement → prestation (km)</label>
         <input type="number" id="km" min="0" step="1" value="0">
       </div>
       <div class="field">
-        <label for="client">Client (facultatif)</label>
+        <label for="client">Nom du client</label>
         <input type="text" id="client" placeholder="Nom du client">
       </div>
       <div class="field">
@@ -176,7 +172,6 @@ const TARIFS = {
 
 const state = {
   ville: "Armentières",
-  villePrestation: "",
   km: 0,
   prestation: "Nettoyage de vitres",
   heures: 1,
@@ -260,10 +255,6 @@ function calculer() {
 el("ville").addEventListener("change", (e) => {
   state.ville = e.target.value;
   calculer();
-});
-
-el("ville-prestation").addEventListener("input", (e) => {
-  state.villePrestation = e.target.value;
 });
 
 el("km").addEventListener("input", (e) => {
