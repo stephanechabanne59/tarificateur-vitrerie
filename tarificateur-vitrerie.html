@@ -73,7 +73,7 @@
 <div class="container">
   <div class="print-only">
     <h1>Devis — Prestations de vitrerie</h1>
-    <p><strong>Client :</strong> <span id="print-client"></span></p>
+    <p><strong>Client :</strong> <span id="print-client"></span> <span id="print-type"></span></p>
     <p><strong>Date :</strong> <span id="print-date"></span> — <strong>Ville de rattachement :</strong> <span id="print-ville"></span></p>
   </div>
   <h1>Tarificateur — Prestations de vitrerie</h1>
@@ -85,6 +85,11 @@
       <div class="field">
         <label for="client">Nom du client</label>
         <input type="text" id="client" placeholder="Nom du client">
+      </div>
+      <div class="field" style="min-width:240px;">
+        <label>Type de client</label>
+        <label style="font-weight:400;"><input type="checkbox" id="type-particulier"> Particulier</label>
+        <label style="font-weight:400;"><input type="checkbox" id="type-entreprise"> Entreprise</label>
       </div>
       <div class="field">
         <label for="ville">Ville de rattachement</label>
@@ -355,11 +360,17 @@ el("supplements").addEventListener("input", (e) => {
 
 function syncPrint() {
   el("print-client").textContent = el("client").value || "—";
+  const types = [];
+  if (el("type-particulier").checked) types.push("Particulier");
+  if (el("type-entreprise").checked) types.push("Entreprise");
+  el("print-type").textContent = types.length ? `(${types.join(" / ")})` : "";
   el("print-date").textContent = el("date").value || "—";
   el("print-ville").textContent = state.ville;
 }
 
 el("client").addEventListener("input", syncPrint);
+el("type-particulier").addEventListener("change", syncPrint);
+el("type-entreprise").addEventListener("change", syncPrint);
 el("date").addEventListener("input", syncPrint);
 el("ville").addEventListener("change", () => { syncPrint(); });
 
