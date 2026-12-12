@@ -74,7 +74,7 @@
   <div class="print-only">
     <h1>Devis — Prestations de vitrerie</h1>
     <p><strong>Client :</strong> <span id="print-client"></span> <span id="print-type"></span></p>
-    <p><strong>Date :</strong> <span id="print-date"></span> — <strong>Ville de rattachement :</strong> <span id="print-ville"></span></p>
+    <p><strong>Date :</strong> <span id="print-date"></span> — <strong>Secteur :</strong> <span id="print-ville"></span> — <strong>Devis réalisé par :</strong> <span id="print-par"></span></p>
   </div>
   <h1>Tarificateur — Prestations de vitrerie</h1>
   <p class="subtitle">Nettoyage de vitres, de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
@@ -82,9 +82,9 @@
   <div class="card">
     <h2>Devis</h2>
     <div class="row">
-      <div class="field">
+      <div class="field" style="flex:2; min-width:320px;">
         <label for="client">Nom du client</label>
-        <input type="text" id="client" placeholder="Nom du client">
+        <input type="text" id="client" placeholder="Nom du client" style="width:100%;">
       </div>
       <div class="field" style="min-width:240px;">
         <label>Type de client</label>
@@ -92,12 +92,22 @@
         <label style="font-weight:400;"><input type="checkbox" id="type-entreprise"> Entreprise</label>
       </div>
       <div class="field">
-        <label for="ville">Ville de rattachement</label>
+        <label for="ville">Secteur</label>
         <select id="ville"></select>
       </div>
       <div class="field">
         <label for="date">Date</label>
         <input type="text" id="date">
+      </div>
+      <div class="field">
+        <label for="realise-par">Devis réalisé par</label>
+        <select id="realise-par">
+          <option value="Jessica">Jessica</option>
+          <option value="Morgane">Morgane</option>
+          <option value="Pierre">Pierre</option>
+          <option value="Stéphane">Stéphane</option>
+          <option value="Véronique">Véronique</option>
+        </select>
       </div>
     </div>
   </div>
@@ -382,12 +392,20 @@ function syncPrint() {
   el("print-type").textContent = types.length ? `(${types.join(" / ")})` : "";
   el("print-date").textContent = el("date").value || "—";
   el("print-ville").textContent = state.ville;
+  el("print-par").textContent = el("realise-par").value || "—";
 }
 
 el("client").addEventListener("input", syncPrint);
-el("type-particulier").addEventListener("change", syncPrint);
-el("type-entreprise").addEventListener("change", syncPrint);
+el("type-particulier").addEventListener("change", (e) => {
+  if (e.target.checked) el("type-entreprise").checked = false;
+  syncPrint();
+});
+el("type-entreprise").addEventListener("change", (e) => {
+  if (e.target.checked) el("type-particulier").checked = false;
+  syncPrint();
+});
 el("date").addEventListener("input", syncPrint);
+el("realise-par").addEventListener("change", syncPrint);
 el("ville").addEventListener("change", () => { syncPrint(); });
 
 el("imprimer").addEventListener("click", () => { syncPrint(); window.print(); });
