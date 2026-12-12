@@ -138,10 +138,6 @@
       <summary>Modifier les tarifs</summary>
       <div class="bloc-global">
         <div>
-          <label for="taux-base">Taux horaire de base (€/h TTC)</label>
-          <input type="number" id="taux-base" min="0" step="0.5">
-        </div>
-        <div>
           <label for="indemnite-km">Indemnité kilométrique (€/km)</label>
           <input type="number" id="indemnite-km" min="0" step="0.01">
         </div>
@@ -150,6 +146,7 @@
           <input type="number" id="taux-tva" min="0" max="100" step="0.1">
         </div>
       </div>
+      <div class="supp" id="taux-villes"></div>
       <div class="supp" id="supplements"></div>
     </details>
   </div>
@@ -163,7 +160,11 @@ const TARIFS = {
     "Nettoyage de terrasse"
   ],
   villes: ["Armentières", "Hazebrouck", "Dunkerque"],
-  tauxHoraireBase: 55,
+  tauxHoraire: {
+    "Armentières": 55,
+    "Hazebrouck": 52.5,
+    "Dunkerque": 50
+  },
   supplement: {
     "Nettoyage de vitres": 0,
     "Nettoyage de véranda": 0,
@@ -190,7 +191,7 @@ function dureeHeures() {
 }
 
 function tauxHoraireTTC() {
-  return TARIFS.tauxHoraireBase + (TARIFS.supplement[state.prestation] || 0);
+  return (TARIFS.tauxHoraire[state.ville] || 0) + (TARIFS.supplement[state.prestation] || 0);
 }
 
 function renderVilles() {
@@ -210,7 +211,13 @@ function renderPrestations() {
 }
 
 function renderTarifs() {
-  el("taux-base").value = TARIFS.tauxHoraireBase;
+  el("taux-villes").innerHTML = TARIFS.villes
+    .map((v) => `
+      <div>
+        <label>Taux horaire ${v} (€/h TTC)</label>
+        <input type="number" min="0" step="0.5" value="${TARIFS.tauxHoraire[v]}" data-ville="${v}">
+      </div>`)
+    .join("");
   el("indemnite-km").value = TARIFS.indemniteKm;
   el("taux-tva").value = TARIFS.tva;
   el("supplements").innerHTML = TARIFS.prestations
@@ -277,8 +284,10 @@ el("minutes").addEventListener("input", (e) => {
   calculer();
 });
 
-el("taux-base").addEventListener("input", (e) => {
-  TARIFS.tauxHoraireBase = Number(e.target.value) || 0;
+el("taux-villes").addEventListener("input", (e) => {
+  const v = e.target.dataset.ville;
+  if (!v) return;
+  TARIFS.tauxHoraire[v] = Number(e.target.value) || 0;
   calculer();
 });
 
