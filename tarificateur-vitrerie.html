@@ -103,13 +103,13 @@
     <div class="infos">
       <span>Durée totale : <strong id="temps-total">1 h 00</strong></span>
       <span>Taux horaire TTC appliqué : <strong id="taux-apercu">55,00 €/h</strong></span>
-      <span>Montant de la prestation : <strong id="prix-prestation">55,00 €</strong></span>
     </div>
   </div>
 
   <div class="card">
     <h2>Total</h2>
     <div class="totaux">
+      <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
       <div class="ligne"><span>Frais de déplacement (forfait)</span><span id="total-deplacement">30,00 €</span></div>
       <div class="ligne ttc"><span>Total TTC</span><span id="total-ttc">85,00 €</span></div>
       <div class="ligne"><span>dont TVA (<span id="taux-tva-affiche">10</span> %)</span><span id="total-tva">5,00 €</span></div>
@@ -233,7 +233,7 @@ function calculer() {
 
   el("temps-total").textContent = `${Math.round(dureeFacturee * 100) / 100} h (min. ${TARIFS.dureeMinimum} h)`;
   el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
-  el("prix-prestation").textContent = eur.format(prestations);
+  el("total-prestations").textContent = eur.format(prestations);
   el("total-deplacement").textContent = eur.format(TARIFS.fraisDeplacement);
   el("total-ttc").textContent = eur.format(totalTTC);
   el("taux-tva-affiche").textContent = TARIFS.tva;
