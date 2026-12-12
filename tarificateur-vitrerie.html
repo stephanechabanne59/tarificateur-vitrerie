@@ -58,15 +58,24 @@
     cursor: pointer;
   }
   .btn:hover { background: #0b3a63; }
+  .print-only { display: none; }
   @media print {
     body { background: #fff; padding: 0; }
     .no-print { display: none !important; }
-    .card { box-shadow: none; break-inside: avoid; }
+    .print-only { display: block; margin-bottom: 16px; }
+    .print-only p { margin: 4px 0; font-size: 0.95rem; }
+    .card { box-shadow: none; break-inside: avoid; border: none; padding: 8px 0; }
+    select, input { border: none; padding: 0; font-size: inherit; }
   }
 </style>
 </head>
 <body>
 <div class="container">
+  <div class="print-only">
+    <h1>Devis — Prestations de vitrerie</h1>
+    <p><strong>Client :</strong> <span id="print-client"></span></p>
+    <p><strong>Date :</strong> <span id="print-date"></span> — <strong>Ville de rattachement :</strong> <span id="print-ville"></span></p>
+  </div>
   <h1>Tarificateur — Prestations de vitrerie</h1>
   <p class="subtitle">Nettoyage de vitres, de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
 
@@ -116,7 +125,7 @@
       <div class="ligne"><span>Total HT (indicatif)</span><span id="total-ht">50,00 €</span></div>
     </div>
     <div class="actions no-print" style="margin-top:14px;">
-      <button class="btn" id="imprimer">Imprimer le devis</button>
+      <button class="btn" id="imprimer">Imprimer / Enregistrer en PDF</button>
     </div>
   </div>
 
@@ -285,13 +294,24 @@ el("supplements").addEventListener("input", (e) => {
   calculer();
 });
 
-el("imprimer").addEventListener("click", () => window.print());
+function syncPrint() {
+  el("print-client").textContent = el("client").value || "—";
+  el("print-date").textContent = el("date").value || "—";
+  el("print-ville").textContent = state.ville;
+}
+
+el("client").addEventListener("input", syncPrint);
+el("date").addEventListener("input", syncPrint);
+el("ville").addEventListener("change", () => { syncPrint(); });
+
+el("imprimer").addEventListener("click", () => { syncPrint(); window.print(); });
 
 el("date").value = new Date().toLocaleDateString("fr-FR");
 renderVilles();
 renderPrestations();
 renderTarifs();
 calculer();
+syncPrint();
 </script>
 </body>
 </html>
