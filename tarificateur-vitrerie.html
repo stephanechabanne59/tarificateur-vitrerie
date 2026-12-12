@@ -108,12 +108,14 @@
         <label for="duree">Temps passé (heures, décimal — ex. 1,5 pour 1 h 30)</label>
         <input type="number" id="duree" min="0" step="0.25" value="1">
       </div>
+    </div>
+    <div class="row" style="margin-top:12px;">
       <div class="field" id="bloc-vitres" style="display:none;">
         <label for="nb-vitres">Nombre de vitres</label>
         <input type="number" id="nb-vitres" min="0" step="1" value="0">
       </div>
       <div class="field" id="bloc-vitres-calc" style="display:none;">
-        <label for="vitres-calc">Nombre de vitres × 0,17</label>
+        <label for="vitres-calc">Temps estimé</label>
         <input type="text" id="vitres-calc" readonly value="0">
       </div>
       <div class="field" id="bloc-veranda" style="display:none;">
@@ -121,7 +123,7 @@
         <input type="number" id="m2-veranda" min="0" step="0.5" value="0">
       </div>
       <div class="field" id="bloc-veranda-calc" style="display:none;">
-        <label for="veranda-calc">m² / 2</label>
+        <label for="veranda-calc">Temps estimé</label>
         <input type="text" id="veranda-calc" readonly value="0">
       </div>
       <div class="field" id="bloc-terrasse" style="display:none;">
@@ -129,7 +131,7 @@
         <input type="number" id="m2-terrasse" min="0" step="0.5" value="0">
       </div>
       <div class="field" id="bloc-terrasse-calc" style="display:none;">
-        <label for="terrasse-calc">m² / 1,5</label>
+        <label for="terrasse-calc">Temps estimé</label>
         <input type="text" id="terrasse-calc" readonly value="0">
       </div>
     </div>
@@ -305,12 +307,12 @@ el("nb-vitres").addEventListener("input", (e) => {
 
 el("m2-veranda").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("veranda-calc").value = (m2 / 2).toFixed(2).replace(".", ",");
+  el("veranda-calc").value = (m2 * 2).toFixed(2).replace(".", ",");
 });
 
 el("m2-terrasse").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("terrasse-calc").value = (m2 / 1.5).toFixed(2).replace(".", ",");
+  el("terrasse-calc").value = (m2 * 1.5).toFixed(2).replace(".", ",");
 });
 
 el("duree").addEventListener("input", (e) => {
