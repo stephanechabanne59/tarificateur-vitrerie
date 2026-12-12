@@ -150,21 +150,23 @@
         <input type="text" id="terrasse-calc" readonly value="0">
       </div>
     </div>
-    <div class="infos">
-      <span>Taux horaire TTC appliqué : <strong id="taux-apercu">55,00 €/h</strong></span>
-    </div>
   </div>
 
   <div class="card">
-    <h2>Ajustement commercial</h2>
-    <div class="field" style="min-width:300px;">
-      <label>Formule</label>
-      <label style="font-weight:400;"><input type="checkbox" id="formule-demande"> Prestation à la demande</label>
-      <label style="font-weight:400;"><input type="checkbox" id="formule-saisons"> Formule 4 saisons</label>
+    <h2>Offre commerciale</h2>
+    <div class="infos" style="margin-top:0; margin-bottom:12px;">
+      <span>Taux horaire TTC appliqué : <strong id="taux-apercu">55,00 €/h</strong></span>
     </div>
-    <div class="field" style="min-width:220px;">
-      <label for="remise">Remise commerciale (%) — max 5 %</label>
-      <input type="number" id="remise" min="0" max="5" step="0.5" value="0">
+    <div class="row">
+      <div class="field" style="min-width:300px;">
+        <label>Formule</label>
+        <label style="font-weight:400;"><input type="checkbox" id="formule-demande"> Prestation à la demande</label>
+        <label style="font-weight:400;"><input type="checkbox" id="formule-saisons"> Formule 4 saisons</label>
+      </div>
+      <div class="field" id="bloc-remise" style="min-width:220px; display:none;">
+        <label for="remise">Remise commerciale (%) — max 5 %</label>
+        <input type="number" id="remise" min="0" max="5" step="0.5" value="0">
+      </div>
     </div>
   </div>
 
@@ -395,14 +397,25 @@ el("taux-tva-entreprise").addEventListener("input", (e) => {
 el("type-entreprise").addEventListener("change", () => { syncPrint(); calculer(); });
 el("type-particulier").addEventListener("change", calculer);
 
+function majBlocRemise() {
+  const visible = el("formule-demande").checked;
+  el("bloc-remise").style.display = visible ? "" : "none";
+  if (!visible && state.remise !== 0) {
+    state.remise = 0;
+    el("remise").value = 0;
+  }
+}
+
 el("formule-demande").addEventListener("change", (e) => {
   if (e.target.checked) el("formule-saisons").checked = false;
+  majBlocRemise();
+  calculer();
 });
 el("formule-saisons").addEventListener("change", (e) => {
   if (e.target.checked) el("formule-demande").checked = false;
+  majBlocRemise();
   calculer();
 });
-el("formule-demande").addEventListener("change", calculer);
 
 el("remise").addEventListener("input", (e) => {
   state.remise = Math.min(TARIFS.remiseMax, Math.max(0, Number(e.target.value) || 0));
@@ -449,6 +462,7 @@ renderPrestations();
 renderTarifs();
 calculer();
 majBlocsSpecifiques();
+majBlocRemise();
 syncPrint();
 </script>
 </body>
