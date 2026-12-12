@@ -121,7 +121,7 @@
       </div>
       <div class="field">
         <label for="duree">Durée d'intervention (heures, décimal — ex. 1,5 pour 1 h 30)</label>
-        <input type="number" id="duree" min="0" step="0.25" value="1">
+        <input type="number" id="duree" min="1.5" step="0.25" value="1.5">
       </div>
     </div>
     <div class="row" style="margin-top:12px;">
@@ -160,7 +160,7 @@
     <div class="row">
       <div class="field" style="min-width:300px;">
         <label>Formule</label>
-        <label style="font-weight:400;"><input type="checkbox" id="formule-demande"> Prestation à la demande</label>
+        <label style="font-weight:400;"><input type="checkbox" id="formule-demande" checked> Prestation à la demande</label>
         <label style="font-weight:400;"><input type="checkbox" id="formule-saisons"> Formule 4 saisons</label>
       </div>
       <div class="field" id="bloc-remise" style="min-width:220px; display:none;">
@@ -302,17 +302,19 @@ function calculer() {
   const dureeFacturee = Math.max(duree, TARIFS.dureeMinimum);
   const prestations = dureeFacturee * taux;
   const remise = (prestations + TARIFS.fraisDeplacement) * (state.remise / 100);
-  const totalTTC = prestations + TARIFS.fraisDeplacement - remise;
+  const prestationsAff = Math.ceil(prestations);
+  const remiseAff = Math.ceil(remise);
+  const totalTTC = prestationsAff + TARIFS.fraisDeplacement - remiseAff;
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
   const tva = totalTTC - ht;
 
   el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
-  el("total-prestations").textContent = eur.format(prestations);
+  el("total-prestations").textContent = eur.format(prestationsAff);
   el("total-deplacement").textContent = eur.format(TARIFS.fraisDeplacement);
   el("remise-affiche").textContent = state.remise;
-  el("total-remise").textContent = "- " + eur.format(remise);
+  el("total-remise").textContent = "- " + eur.format(remiseAff);
   el("total-ttc").textContent = eur.format(totalTTC);
   el("taux-tva-affiche").textContent = tauxTVA;
   el("total-tva").textContent = eur.format(tva);
