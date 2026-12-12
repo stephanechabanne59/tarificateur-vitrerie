@@ -227,7 +227,8 @@ function dureeHeures() {
 function tauxHoraireTTC() {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[state.prestation] || 0;
-  return base * (1 + maj / 100);
+  const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
+  return base * (1 + maj / 100) * bonusEntreprise;
 }
 
 function renderVilles() {
