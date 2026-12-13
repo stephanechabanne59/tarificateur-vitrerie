@@ -224,6 +224,7 @@
       </div>
       <div class="supp" id="taux-villes"></div>
       <div class="supp" id="supplements"></div>
+      <div class="supp" id="temps-unite"></div>
       <div style="margin-top:20px; max-width:300px;">
         <label for="liste-par">Devis réalisé par (un nom par ligne)</label>
         <textarea id="liste-par" rows="5" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
@@ -258,6 +259,11 @@ const TARIFS = {
     "Nettoyage de vitres": 0,
     "Nettoyage de véranda": 10,
     "Nettoyage de terrasse": 15
+  },
+  tempsParUnite: {
+    "Nettoyage de vitres": 12,
+    "Nettoyage de véranda": 1.25,
+    "Nettoyage de terrasse": 1.5
   },
   dureeMinimum: 1.5,
   fraisDeplacement: 30,
@@ -347,6 +353,13 @@ function renderTarifs() {
         <input type="number" min="0" step="1" value="${TARIFS.majoration[p] || 0}" data-prestation="${p}">
       </div>`)
     .join("");
+  el("temps-unite").innerHTML = TARIFS.prestations
+    .map((p) => `
+      <div>
+        <label>Temps par unité — ${p} (min si vitres, h si m²)</label>
+        <input type="number" min="0" step="0.05" value="${TARIFS.tempsParUnite[p] !== undefined ? TARIFS.tempsParUnite[p] : 1}" data-prestation="${p}">
+      </div>`)
+    .join("");
 }
 
 function calculer() {
@@ -414,19 +427,29 @@ function arrondiSupTranche05(valeur) {
 
 el("nb-vitres").addEventListener("input", (e) => {
   const nb = Number(e.target.value) || 0;
-  el("vitres-calc").value = arrondiSupTranche05(nb * 0.17).toFixed(2).replace(".", ",");
+  const tps = TARIFS.tempsParUnite["Nettoyage de vitres"] !== undefined ? TARIFS.tempsParUnite["Nettoyage de vitres"] : 12;
+  el("vitres-calc").value = arrondiSupTranche05(nb * tps / 60).toFixed(2).replace(".", ",");
   calculer();
 });
 
 el("m2-veranda").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("veranda-calc").value = arrondiSupTranche05(m2 * 2 / 10).toFixed(2).replace(".", ",");
+  const tps = TARIFS.tempsParUnite["Nettoyage de véranda"] !== undefined ? TARIFS.tempsParUnite["Nettoyage de véranda"] : 1.25;
+  el("veranda-calc").value = arrondiSupTranche05(m2 * tps).toFixed(2).replace(".", ",");
   calculer();
 });
 
 el("m2-terrasse").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
-  el("terrasse-calc").value = arrondiSupTranche05(m2 * 1.5 / 10).toFixed(2).replace(".", ",");
+  const tps = TARIFS.tempsParUnite["Nettoyage de terrasse"] !== undefined ? TARIFS.tempsParUnite["Nettoyage de terrasse"] : 1.5;
+  el("terrasse-calc").value = arrondiSupTranche05(m2 * tps).toFixed(2).replace(".", ",");
+  calculer();
+});
+
+el("temps-unite").addEventListener("input", (e) => {
+  const p = e.target.dataset.prestation;
+  if (!p) return;
+  TARIFS.tempsParUnite[p] = Number(e.target.value) || 0;
   calculer();
 });
 
