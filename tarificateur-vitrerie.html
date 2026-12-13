@@ -59,6 +59,8 @@
   }
   .btn:hover { background: #0b3a63; }
   .print-only { display: none; }
+  .aide-bloc { display: flex; align-items: flex-end; gap: 8px; }
+  .aide-label { font-size: 0.75rem; font-weight: 600; color: #2f7d4f; padding-bottom: 9px; white-space: nowrap; }
   #nb-vitres, #m2-veranda, #m2-terrasse, #vitres-calc, #veranda-calc, #terrasse-calc {
     background-color: #d9f2e3;
     border-color: #57a773;
@@ -125,25 +127,34 @@
         <label for="nb-vitres">Nombre de vitres</label>
         <input type="number" id="nb-vitres" min="0" step="1" value="0">
       </div>
-      <div class="field" id="bloc-vitres-calc" style="display:none;">
-        <label for="vitres-calc">Temps estimé</label>
-        <input type="text" id="vitres-calc" readonly value="0">
+      <div class="field aide-bloc" id="bloc-vitres-calc" style="display:none;">
+        <span class="aide-label">Aide à la décision</span>
+        <div>
+          <label for="vitres-calc">Temps estimé</label>
+          <input type="text" id="vitres-calc" readonly value="0">
+        </div>
       </div>
       <div class="field" id="bloc-veranda" style="display:none;">
         <label for="m2-veranda">m²</label>
         <input type="number" id="m2-veranda" min="0" step="0.5" value="0">
       </div>
-      <div class="field" id="bloc-veranda-calc" style="display:none;">
-        <label for="veranda-calc">Temps estimé</label>
-        <input type="text" id="veranda-calc" readonly value="0">
+      <div class="field aide-bloc" id="bloc-veranda-calc" style="display:none;">
+        <span class="aide-label">Aide à la décision</span>
+        <div>
+          <label for="veranda-calc">Temps estimé</label>
+          <input type="text" id="veranda-calc" readonly value="0">
+        </div>
       </div>
       <div class="field" id="bloc-terrasse" style="display:none;">
         <label for="m2-terrasse">m²</label>
         <input type="number" id="m2-terrasse" min="0" step="0.5" value="0">
       </div>
-      <div class="field" id="bloc-terrasse-calc" style="display:none;">
-        <label for="terrasse-calc">Temps estimé</label>
-        <input type="text" id="terrasse-calc" readonly value="0">
+      <div class="field aide-bloc" id="bloc-terrasse-calc" style="display:none;">
+        <span class="aide-label">Aide à la décision</span>
+        <div>
+          <label for="terrasse-calc">Temps estimé</label>
+          <input type="text" id="terrasse-calc" readonly value="0">
+        </div>
       </div>
     </div>
   </div>
@@ -202,6 +213,10 @@
           <input type="number" id="frais-deplacement-long" min="0" step="0.5">
         </div>
         <div>
+          <label for="reduction-saisons">Réduction 4 saisons (%)</label>
+          <input type="number" id="reduction-saisons" min="0" max="100" step="0.5">
+        </div>
+        <div>
           <label for="taux-tva">Taux de TVA Particulier (%) — détail HT</label>
           <input type="number" id="taux-tva" min="0" max="100" step="0.1">
         </div>
@@ -251,6 +266,7 @@ const TARIFS = {
   fraisDeplacement: 30,
   fraisDeplacementLongue: 50,
   remiseMax: 5,
+  reductionSaisons: 15,
   tva: 10,
   tvaEntreprise: 20
 };
@@ -274,7 +290,7 @@ function tauxHoraireTTC(avecSaisons = true) {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[state.prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
-  const remiseSaisons = (avecSaisons && el("formule-saisons").checked) ? 0.85 : 1;
+  const remiseSaisons = (avecSaisons && el("formule-saisons").checked) ? (1 - TARIFS.reductionSaisons / 100) : 1;
   const duree = dureeHeures();
   const remiseDuree = duree > 6 ? 0.95 : (duree > 3 ? 0.975 : 1);
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
@@ -324,6 +340,7 @@ function renderTarifs() {
   el("duree-min").value = TARIFS.dureeMinimum;
   el("frais-deplacement").value = TARIFS.fraisDeplacement;
   el("frais-deplacement-long").value = TARIFS.fraisDeplacementLongue;
+  el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
   el("supplements").innerHTML = TARIFS.prestations
@@ -346,7 +363,7 @@ function calculer() {
   const remiseAff = Math.ceil(remise);
   const totalTTC = prestationsAff + frais - remiseAff;
 
-  const prestationsSaisons = dureeFacturee * taux * 0.85;
+  const prestationsSaisons = dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
   const economie = Math.ceil(prestations) - Math.ceil(prestationsSaisons);
   const demandeCochee = el("formule-demande").checked;
   el("bloc-economie").style.display = demandeCochee ? "" : "none";
@@ -437,6 +454,11 @@ el("frais-deplacement").addEventListener("input", (e) => {
 
 el("frais-deplacement-long").addEventListener("input", (e) => {
   TARIFS.fraisDeplacementLongue = Number(e.target.value) || 0;
+  calculer();
+});
+
+el("reduction-saisons").addEventListener("input", (e) => {
+  TARIFS.reductionSaisons = Number(e.target.value) || 0;
   calculer();
 });
 
