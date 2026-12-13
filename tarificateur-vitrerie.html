@@ -200,6 +200,10 @@
           <input type="number" id="frais-deplacement" min="0" step="0.5">
         </div>
         <div>
+          <label for="frais-deplacement-long">Frais si durée &gt; 6 h (€ TTC)</label>
+          <input type="number" id="frais-deplacement-long" min="0" step="0.5">
+        </div>
+        <div>
           <label for="taux-tva">Taux de TVA Particulier (%) — détail HT</label>
           <input type="number" id="taux-tva" min="0" max="100" step="0.1">
         </div>
@@ -234,6 +238,7 @@ const TARIFS = {
   },
   dureeMinimum: 1.5,
   fraisDeplacement: 30,
+  fraisDeplacementLongue: 50,
   remiseMax: 5,
   tva: 10,
   tvaEntreprise: 20
@@ -289,6 +294,7 @@ function renderTarifs() {
     .join("");
   el("duree-min").value = TARIFS.dureeMinimum;
   el("frais-deplacement").value = TARIFS.fraisDeplacement;
+  el("frais-deplacement-long").value = TARIFS.fraisDeplacementLongue;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
   el("supplements").innerHTML = TARIFS.prestations
@@ -305,10 +311,11 @@ function calculer() {
   const taux = tauxHoraireTTC();
   const dureeFacturee = Math.max(duree, TARIFS.dureeMinimum);
   const prestations = dureeFacturee * taux;
-  const remise = (prestations + TARIFS.fraisDeplacement) * (state.remise / 100);
+  const frais = duree > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
+  const remise = (prestations + frais) * (state.remise / 100);
   const prestationsAff = Math.ceil(prestations);
   const remiseAff = Math.ceil(remise);
-  const totalTTC = prestationsAff + TARIFS.fraisDeplacement - remiseAff;
+  const totalTTC = prestationsAff + frais - remiseAff;
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
@@ -316,7 +323,7 @@ function calculer() {
 
   el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
   el("total-prestations").textContent = eur.format(prestationsAff);
-  el("total-deplacement").textContent = eur.format(TARIFS.fraisDeplacement);
+  el("total-deplacement").textContent = eur.format(frais);
   el("remise-affiche").textContent = state.remise;
   el("total-remise").textContent = "- " + eur.format(remiseAff);
   el("total-ttc").textContent = eur.format(totalTTC);
@@ -390,6 +397,11 @@ el("duree-min").addEventListener("input", (e) => {
 
 el("frais-deplacement").addEventListener("input", (e) => {
   TARIFS.fraisDeplacement = Number(e.target.value) || 0;
+  calculer();
+});
+
+el("frais-deplacement-long").addEventListener("input", (e) => {
+  TARIFS.fraisDeplacementLongue = Number(e.target.value) || 0;
   calculer();
 });
 
