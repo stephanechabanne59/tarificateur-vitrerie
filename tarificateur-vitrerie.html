@@ -253,21 +253,14 @@ function dureeHeures() {
   return Number(state.duree) || 0;
 }
 
-function tempsEstimeBrut() {
-  if (state.prestation === "Nettoyage de vitres") return (Number(el("nb-vitres").value) || 0) * 0.17;
-  if (state.prestation === "Nettoyage de véranda") return (Number(el("m2-veranda").value) || 0) * 2 / 10;
-  if (state.prestation === "Nettoyage de terrasse") return (Number(el("m2-terrasse").value) || 0) * 1.5 / 10;
-  return 0;
-}
-
 function tauxHoraireTTC() {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[state.prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
   const remiseSaisons = el("formule-saisons").checked ? 0.85 : 1;
-  const te = tempsEstimeBrut();
-  const remiseTemps = te > 6 ? 0.95 : (te > 3 ? 0.975 : 1);
-  return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseTemps;
+  const duree = dureeHeures();
+  const remiseDuree = duree > 6 ? 0.95 : (duree > 3 ? 0.975 : 1);
+  return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
 }
 
 function renderVilles() {
