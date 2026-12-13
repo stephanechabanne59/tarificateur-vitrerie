@@ -435,14 +435,14 @@ el("nb-vitres").addEventListener("input", (e) => {
 el("m2-veranda").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
   const tps = TARIFS.tempsParUnite["Nettoyage de véranda"] !== undefined ? TARIFS.tempsParUnite["Nettoyage de véranda"] : 1.25;
-  el("veranda-calc").value = arrondiSupTranche05(m2 * tps).toFixed(2).replace(".", ",");
+  el("veranda-calc").value = arrondiSupTranche05(m2 * tps / 10).toFixed(2).replace(".", ",");
   calculer();
 });
 
 el("m2-terrasse").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
   const tps = TARIFS.tempsParUnite["Nettoyage de terrasse"] !== undefined ? TARIFS.tempsParUnite["Nettoyage de terrasse"] : 1.5;
-  el("terrasse-calc").value = arrondiSupTranche05(m2 * tps).toFixed(2).replace(".", ",");
+  el("terrasse-calc").value = arrondiSupTranche05(m2 * tps / 10).toFixed(2).replace(".", ",");
   calculer();
 });
 
