@@ -213,6 +213,10 @@
           <input type="number" id="frais-deplacement-long" min="0" step="0.5">
         </div>
         <div>
+          <label for="reduction-saisons">Réduction 4 saisons (%)</label>
+          <input type="number" id="reduction-saisons" min="0" max="100" step="0.5">
+        </div>
+        <div>
           <label for="taux-tva">Taux de TVA Particulier (%) — détail HT</label>
           <input type="number" id="taux-tva" min="0" max="100" step="0.1">
         </div>
@@ -262,6 +266,7 @@ const TARIFS = {
   fraisDeplacement: 30,
   fraisDeplacementLongue: 50,
   remiseMax: 5,
+  reductionSaisons: 15,
   tva: 10,
   tvaEntreprise: 20
 };
@@ -285,7 +290,7 @@ function tauxHoraireTTC(avecSaisons = true) {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[state.prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
-  const remiseSaisons = (avecSaisons && el("formule-saisons").checked) ? 0.85 : 1;
+  const remiseSaisons = (avecSaisons && el("formule-saisons").checked) ? (1 - TARIFS.reductionSaisons / 100) : 1;
   const duree = dureeHeures();
   const remiseDuree = duree > 6 ? 0.95 : (duree > 3 ? 0.975 : 1);
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
@@ -335,6 +340,7 @@ function renderTarifs() {
   el("duree-min").value = TARIFS.dureeMinimum;
   el("frais-deplacement").value = TARIFS.fraisDeplacement;
   el("frais-deplacement-long").value = TARIFS.fraisDeplacementLongue;
+  el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
   el("supplements").innerHTML = TARIFS.prestations
@@ -357,7 +363,7 @@ function calculer() {
   const remiseAff = Math.ceil(remise);
   const totalTTC = prestationsAff + frais - remiseAff;
 
-  const prestationsSaisons = dureeFacturee * taux * 0.85;
+  const prestationsSaisons = dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
   const economie = Math.ceil(prestations) - Math.ceil(prestationsSaisons);
   const demandeCochee = el("formule-demande").checked;
   el("bloc-economie").style.display = demandeCochee ? "" : "none";
@@ -448,6 +454,11 @@ el("frais-deplacement").addEventListener("input", (e) => {
 
 el("frais-deplacement-long").addEventListener("input", (e) => {
   TARIFS.fraisDeplacementLongue = Number(e.target.value) || 0;
+  calculer();
+});
+
+el("reduction-saisons").addEventListener("input", (e) => {
+  TARIFS.reductionSaisons = Number(e.target.value) || 0;
   calculer();
 });
 
