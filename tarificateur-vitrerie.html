@@ -36,6 +36,9 @@
   }
   select:focus, input:focus { outline: 2px solid #0f4c81; outline-offset: 1px; }
   .row { display: flex; flex-wrap: wrap; gap: 16px; }
+  .row-compact { flex-wrap: nowrap; }
+  .row-compact .field { min-width: 0; }
+  .row-compact select { min-width: 150px; }
   .field { min-width: 200px; flex: 1; }
   .field input[type="number"] { width: 90px; }
   .totaux { margin-left: auto; width: 320px; }
@@ -114,7 +117,7 @@
 
   <div class="card">
     <h2>Prestation réalisée</h2>
-    <div class="row">
+    <div class="row row-compact">
       <div class="field">
         <label for="prestation">Nature de la prestation</label>
         <select id="prestation"></select>
