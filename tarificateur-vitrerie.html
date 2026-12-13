@@ -326,10 +326,10 @@ function calculer() {
   const remiseAff = Math.ceil(remise);
   const totalTTC = prestationsAff + frais - remiseAff;
 
-  const prestationsDemande = dureeFacturee * tauxHoraireTTC(false);
-  const remiseDemande = (prestationsDemande + frais) * (state.remise / 100);
-  const totalDemande = Math.ceil(prestationsDemande) + frais - Math.ceil(remiseDemande);
-  const economie = totalDemande - totalTTC;
+  const prestationsSaisons = dureeFacturee * taux * 0.85;
+  const remiseSaisonsMontant = (prestationsSaisons + frais) * (state.remise / 100);
+  const totalSaisons = Math.ceil(prestationsSaisons) + frais - Math.ceil(remiseSaisonsMontant);
+  const economie = totalTTC - totalSaisons;
   const demandeCochee = el("formule-demande").checked;
   el("ligne-economie").style.display = demandeCochee ? "" : "none";
   el("total-economie").textContent = eur.format(economie);
