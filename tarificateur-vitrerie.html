@@ -330,9 +330,7 @@ function calculer() {
   const totalTTC = prestationsAff + frais - remiseAff;
 
   const prestationsSaisons = dureeFacturee * taux * 0.85;
-  const remiseSaisonsMontant = (prestationsSaisons + frais) * (state.remise / 100);
-  const totalSaisons = Math.ceil(prestationsSaisons) + frais - Math.ceil(remiseSaisonsMontant);
-  const economie = totalTTC - totalSaisons;
+  const economie = Math.ceil(prestations) - Math.ceil(prestationsSaisons);
   const demandeCochee = el("formule-demande").checked;
   el("bloc-economie").style.display = demandeCochee ? "" : "none";
   el("economie-affiche").value = eur.format(economie);
