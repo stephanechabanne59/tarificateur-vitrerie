@@ -59,6 +59,8 @@
   }
   .btn:hover { background: #0b3a63; }
   .print-only { display: none; }
+  .logo { height: 48px; vertical-align: middle; margin-right: 10px; }
+  @media print { .logo { height: 40px; } }
   @media print {
     body { background: #fff; padding: 0; }
     .no-print { display: none !important; }
@@ -72,11 +74,11 @@
 <body>
 <div class="container">
   <div class="print-only">
-    <h1>Devis — Prestations de vitrerie</h1>
+    <h1><img src="logo-axeoservices.jpg" alt="Axeo Services" class="logo"> Devis — Prestations de vitrerie</h1>
     <p><strong>Client :</strong> <span id="print-client"></span> <span id="print-type"></span></p>
     <p><strong>Date :</strong> <span id="print-date"></span> — <strong>Secteur :</strong> <span id="print-ville"></span> — <strong>Devis réalisé par :</strong> <span id="print-par"></span></p>
   </div>
-  <h1>Tarificateur — Prestations de vitrerie</h1>
+  <h1><img src="logo-axeoservices.jpg" alt="Axeo Services" class="logo"> Tarificateur — Prestations de vitrerie</h1>
   <p class="subtitle">Nettoyage de vitres, de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
 
   <div class="card">
@@ -198,6 +200,10 @@
           <input type="number" id="frais-deplacement" min="0" step="0.5">
         </div>
         <div>
+          <label for="frais-deplacement-long">Frais si durée &gt; 6 h (€ TTC)</label>
+          <input type="number" id="frais-deplacement-long" min="0" step="0.5">
+        </div>
+        <div>
           <label for="taux-tva">Taux de TVA Particulier (%) — détail HT</label>
           <input type="number" id="taux-tva" min="0" max="100" step="0.1">
         </div>
@@ -232,6 +238,7 @@ const TARIFS = {
   },
   dureeMinimum: 1.5,
   fraisDeplacement: 30,
+  fraisDeplacementLongue: 50,
   remiseMax: 5,
   tva: 10,
   tvaEntreprise: 20
@@ -256,7 +263,9 @@ function tauxHoraireTTC() {
   const maj = TARIFS.majoration[state.prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
   const remiseSaisons = el("formule-saisons").checked ? 0.85 : 1;
-  return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons;
+  const duree = dureeHeures();
+  const remiseDuree = duree > 6 ? 0.95 : (duree > 3 ? 0.975 : 1);
+  return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
 }
 
 function renderVilles() {
@@ -285,6 +294,7 @@ function renderTarifs() {
     .join("");
   el("duree-min").value = TARIFS.dureeMinimum;
   el("frais-deplacement").value = TARIFS.fraisDeplacement;
+  el("frais-deplacement-long").value = TARIFS.fraisDeplacementLongue;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
   el("supplements").innerHTML = TARIFS.prestations
@@ -301,10 +311,11 @@ function calculer() {
   const taux = tauxHoraireTTC();
   const dureeFacturee = Math.max(duree, TARIFS.dureeMinimum);
   const prestations = dureeFacturee * taux;
-  const remise = (prestations + TARIFS.fraisDeplacement) * (state.remise / 100);
+  const frais = duree > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
+  const remise = (prestations + frais) * (state.remise / 100);
   const prestationsAff = Math.ceil(prestations);
   const remiseAff = Math.ceil(remise);
-  const totalTTC = prestationsAff + TARIFS.fraisDeplacement - remiseAff;
+  const totalTTC = prestationsAff + frais - remiseAff;
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
@@ -312,7 +323,7 @@ function calculer() {
 
   el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
   el("total-prestations").textContent = eur.format(prestationsAff);
-  el("total-deplacement").textContent = eur.format(TARIFS.fraisDeplacement);
+  el("total-deplacement").textContent = eur.format(frais);
   el("remise-affiche").textContent = state.remise;
   el("total-remise").textContent = "- " + eur.format(remiseAff);
   el("total-ttc").textContent = eur.format(totalTTC);
@@ -352,16 +363,19 @@ function arrondiSupTranche05(valeur) {
 el("nb-vitres").addEventListener("input", (e) => {
   const nb = Number(e.target.value) || 0;
   el("vitres-calc").value = arrondiSupTranche05(nb * 0.17).toFixed(2).replace(".", ",");
+  calculer();
 });
 
 el("m2-veranda").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
   el("veranda-calc").value = arrondiSupTranche05(m2 * 2 / 10).toFixed(2).replace(".", ",");
+  calculer();
 });
 
 el("m2-terrasse").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
   el("terrasse-calc").value = arrondiSupTranche05(m2 * 1.5 / 10).toFixed(2).replace(".", ",");
+  calculer();
 });
 
 el("duree").addEventListener("input", (e) => {
@@ -383,6 +397,11 @@ el("duree-min").addEventListener("input", (e) => {
 
 el("frais-deplacement").addEventListener("input", (e) => {
   TARIFS.fraisDeplacement = Number(e.target.value) || 0;
+  calculer();
+});
+
+el("frais-deplacement-long").addEventListener("input", (e) => {
+  TARIFS.fraisDeplacementLongue = Number(e.target.value) || 0;
   calculer();
 });
 
