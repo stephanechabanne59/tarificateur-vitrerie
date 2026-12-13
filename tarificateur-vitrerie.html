@@ -59,6 +59,8 @@
   }
   .btn:hover { background: #0b3a63; }
   .print-only { display: none; }
+  .logo { height: 48px; vertical-align: middle; margin-right: 10px; }
+  @media print { .logo { height: 40px; } }
   @media print {
     body { background: #fff; padding: 0; }
     .no-print { display: none !important; }
@@ -72,11 +74,11 @@
 <body>
 <div class="container">
   <div class="print-only">
-    <h1>Devis — Prestations de vitrerie</h1>
+    <h1><img src="logo-axeoservices.jpg" alt="Axeo Services" class="logo"> Devis — Prestations de vitrerie</h1>
     <p><strong>Client :</strong> <span id="print-client"></span> <span id="print-type"></span></p>
     <p><strong>Date :</strong> <span id="print-date"></span> — <strong>Secteur :</strong> <span id="print-ville"></span> — <strong>Devis réalisé par :</strong> <span id="print-par"></span></p>
   </div>
-  <h1>Tarificateur — Prestations de vitrerie</h1>
+  <h1><img src="logo-axeoservices.jpg" alt="Axeo Services" class="logo"> Tarificateur — Prestations de vitrerie</h1>
   <p class="subtitle">Nettoyage de vitres, de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
 
   <div class="card">
@@ -251,12 +253,21 @@ function dureeHeures() {
   return Number(state.duree) || 0;
 }
 
+function tempsEstimeBrut() {
+  if (state.prestation === "Nettoyage de vitres") return (Number(el("nb-vitres").value) || 0) * 0.17;
+  if (state.prestation === "Nettoyage de véranda") return (Number(el("m2-veranda").value) || 0) * 2 / 10;
+  if (state.prestation === "Nettoyage de terrasse") return (Number(el("m2-terrasse").value) || 0) * 1.5 / 10;
+  return 0;
+}
+
 function tauxHoraireTTC() {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[state.prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
   const remiseSaisons = el("formule-saisons").checked ? 0.85 : 1;
-  return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons;
+  const te = tempsEstimeBrut();
+  const remiseTemps = te > 6 ? 0.95 : (te > 3 ? 0.975 : 1);
+  return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseTemps;
 }
 
 function renderVilles() {
@@ -352,16 +363,19 @@ function arrondiSupTranche05(valeur) {
 el("nb-vitres").addEventListener("input", (e) => {
   const nb = Number(e.target.value) || 0;
   el("vitres-calc").value = arrondiSupTranche05(nb * 0.17).toFixed(2).replace(".", ",");
+  calculer();
 });
 
 el("m2-veranda").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
   el("veranda-calc").value = arrondiSupTranche05(m2 * 2 / 10).toFixed(2).replace(".", ",");
+  calculer();
 });
 
 el("m2-terrasse").addEventListener("input", (e) => {
   const m2 = Number(e.target.value) || 0;
   el("terrasse-calc").value = arrondiSupTranche05(m2 * 1.5 / 10).toFixed(2).replace(".", ",");
+  calculer();
 });
 
 el("duree").addEventListener("input", (e) => {
