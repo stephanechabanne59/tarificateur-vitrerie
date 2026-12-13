@@ -170,6 +170,7 @@
       <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
       <div class="ligne"><span>Frais de déplacement (forfait)</span><span id="total-deplacement">30,00 €</span></div>
       <div class="ligne"><span>Remise commerciale (<span id="remise-affiche">0</span> %)</span><span id="total-remise">- 0,00 €</span></div>
+      <div class="ligne" id="ligne-economie" style="display:none;"><span>Économie Formule 4 saisons</span><span id="total-economie">0,00 €</span></div>
       <div class="ligne ttc"><span>Total TTC</span><span id="total-ttc">85,00 €</span></div>
       <div class="ligne"><span>dont TVA (<span id="taux-tva-affiche">10</span> %)</span><span id="total-tva">5,00 €</span></div>
       <div class="ligne"><span>Total HT (indicatif)</span><span id="total-ht">50,00 €</span></div>
@@ -256,11 +257,11 @@ function dureeHeures() {
   return Number(state.duree) || 0;
 }
 
-function tauxHoraireTTC() {
+function tauxHoraireTTC(avecSaisons = true) {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[state.prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
-  const remiseSaisons = el("formule-saisons").checked ? 0.85 : 1;
+  const remiseSaisons = (avecSaisons && el("formule-saisons").checked) ? 0.85 : 1;
   const duree = dureeHeures();
   const remiseDuree = duree > 6 ? 0.95 : (duree > 3 ? 0.975 : 1);
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
@@ -324,6 +325,14 @@ function calculer() {
   const prestationsAff = Math.ceil(prestations);
   const remiseAff = Math.ceil(remise);
   const totalTTC = prestationsAff + frais - remiseAff;
+
+  const prestationsDemande = dureeFacturee * tauxHoraireTTC(false);
+  const remiseDemande = (prestationsDemande + frais) * (state.remise / 100);
+  const totalDemande = Math.ceil(prestationsDemande) + frais - Math.ceil(remiseDemande);
+  const economie = totalDemande - totalTTC;
+  const demandeCochee = el("formule-demande").checked;
+  el("ligne-economie").style.display = demandeCochee ? "" : "none";
+  el("total-economie").textContent = eur.format(economie);
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
