@@ -185,7 +185,7 @@
 
   <div class="card no-print">
     <details>
-      <summary>Modifier les tarifs</summary>
+      <summary>Paramètres tarificateur</summary>
       <div class="bloc-global">
         <div>
           <label for="duree-min">Temps passé minimum facturé (h)</label>
@@ -213,6 +213,14 @@
       <div style="margin-top:20px; max-width:300px;">
         <label for="liste-par">Devis réalisé par (un nom par ligne)</label>
         <textarea id="liste-par" rows="5" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
+      </div>
+      <div style="margin-top:20px; max-width:300px;">
+        <label for="liste-villes">Secteurs (un par ligne)</label>
+        <textarea id="liste-villes" rows="4" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
+      </div>
+      <div style="margin-top:20px; max-width:300px;">
+        <label for="liste-prestations">Natures de prestation (une par ligne)</label>
+        <textarea id="liste-prestations" rows="4" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
       </div>
     </details>
   </div>
@@ -270,12 +278,18 @@ function tauxHoraireTTC(avecSaisons = true) {
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
 }
 
+function listeDepuisTexte(texte) {
+  return texte.split("\n").map((s) => s.trim()).filter(Boolean);
+}
+
 function renderVilles() {
   const select = el("ville");
   select.innerHTML = TARIFS.villes
     .map((v) => `<option value="${v}">${v}</option>`)
     .join("");
   select.value = state.ville;
+  if (!select.value) select.value = TARIFS.villes[0] || "";
+  state.ville = select.value;
 }
 
 function renderPrestations() {
@@ -284,6 +298,8 @@ function renderPrestations() {
     .map((p) => `<option value="${p}">${p}</option>`)
     .join("");
   select.value = state.prestation;
+  if (!select.value) select.value = TARIFS.prestations[0] || "";
+  state.prestation = select.value;
 }
 
 function renderRealisePar() {
@@ -296,12 +312,11 @@ function renderRealisePar() {
 }
 
 function renderTarifs() {
-  el("liste-par").value = TARIFS.realisesPar.join("\n");
   el("taux-villes").innerHTML = TARIFS.villes
     .map((v) => `
       <div>
         <label>Taux horaire ${v} (€/h TTC)</label>
-        <input type="number" min="0" step="0.5" value="${TARIFS.tauxHoraire[v]}" data-ville="${v}">
+        <input type="number" min="0" step="0.5" value="${TARIFS.tauxHoraire[v] || 0}" data-ville="${v}">
       </div>`)
     .join("");
   el("duree-min").value = TARIFS.dureeMinimum;
@@ -313,7 +328,7 @@ function renderTarifs() {
     .map((p) => `
       <div>
         <label>Majoration ${p} (%)</label>
-        <input type="number" min="0" step="1" value="${TARIFS.majoration[p]}" data-prestation="${p}">
+        <input type="number" min="0" step="1" value="${TARIFS.majoration[p] || 0}" data-prestation="${p}">
       </div>`)
     .join("");
 }
@@ -496,9 +511,27 @@ el("realise-par").addEventListener("change", (e) => {
 });
 
 el("liste-par").addEventListener("input", (e) => {
-  TARIFS.realisesPar = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean);
+  TARIFS.realisesPar = listeDepuisTexte(e.target.value);
   renderRealisePar();
   syncPrint();
+});
+
+el("liste-villes").addEventListener("input", (e) => {
+  TARIFS.villes = listeDepuisTexte(e.target.value);
+  TARIFS.villes.forEach((v) => { if (!(v in TARIFS.tauxHoraire)) TARIFS.tauxHoraire[v] = 0; });
+  renderVilles();
+  renderTarifs();
+  calculer();
+  syncPrint();
+});
+
+el("liste-prestations").addEventListener("input", (e) => {
+  TARIFS.prestations = listeDepuisTexte(e.target.value);
+  TARIFS.prestations.forEach((p) => { if (!(p in TARIFS.majoration)) TARIFS.majoration[p] = 0; });
+  renderPrestations();
+  renderTarifs();
+  majBlocsSpecifiques();
+  calculer();
 });
 el("ville").addEventListener("change", () => { syncPrint(); });
 
@@ -509,6 +542,9 @@ renderVilles();
 renderPrestations();
 renderRealisePar();
 renderTarifs();
+el("liste-par").value = TARIFS.realisesPar.join("\n");
+el("liste-villes").value = TARIFS.villes.join("\n");
+el("liste-prestations").value = TARIFS.prestations.join("\n");
 calculer();
 majBlocsSpecifiques();
 majBlocRemise();
