@@ -161,6 +161,10 @@
         <label for="remise">Remise commerciale (%) — max 5 %</label>
         <input type="number" id="remise" min="0" max="5" step="0.5" value="0">
       </div>
+      <div class="field" id="bloc-economie" style="min-width:220px; display:none;">
+        <label for="economie-affiche">Économie Formule 4 saisons</label>
+        <input type="text" id="economie-affiche" readonly value="0,00 €">
+      </div>
     </div>
   </div>
 
@@ -170,7 +174,6 @@
       <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
       <div class="ligne"><span>Frais de déplacement (forfait)</span><span id="total-deplacement">30,00 €</span></div>
       <div class="ligne"><span>Remise commerciale (<span id="remise-affiche">0</span> %)</span><span id="total-remise">- 0,00 €</span></div>
-      <div class="ligne" id="ligne-economie" style="display:none;"><span>Économie Formule 4 saisons</span><span id="total-economie">0,00 €</span></div>
       <div class="ligne ttc"><span>Total TTC</span><span id="total-ttc">85,00 €</span></div>
       <div class="ligne"><span>dont TVA (<span id="taux-tva-affiche">10</span> %)</span><span id="total-tva">5,00 €</span></div>
       <div class="ligne"><span>Total HT (indicatif)</span><span id="total-ht">50,00 €</span></div>
@@ -331,8 +334,8 @@ function calculer() {
   const totalSaisons = Math.ceil(prestationsSaisons) + frais - Math.ceil(remiseSaisonsMontant);
   const economie = totalTTC - totalSaisons;
   const demandeCochee = el("formule-demande").checked;
-  el("ligne-economie").style.display = demandeCochee ? "" : "none";
-  el("total-economie").textContent = eur.format(economie);
+  el("bloc-economie").style.display = demandeCochee ? "" : "none";
+  el("economie-affiche").value = eur.format(economie);
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
