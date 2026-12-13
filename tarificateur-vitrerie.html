@@ -59,8 +59,6 @@
   }
   .btn:hover { background: #0b3a63; }
   .print-only { display: none; }
-  .logo { height: 48px; vertical-align: middle; margin-right: 10px; }
-  @media print { .logo { height: 40px; } }
   @media print {
     body { background: #fff; padding: 0; }
     .no-print { display: none !important; }
@@ -74,11 +72,11 @@
 <body>
 <div class="container">
   <div class="print-only">
-    <h1><img src="logo-axeoservices.jpg" alt="Axeo Services" class="logo"> Devis — Prestations de vitrerie</h1>
+    <h1>Devis — Prestations de vitrerie</h1>
     <p><strong>Client :</strong> <span id="print-client"></span> <span id="print-type"></span></p>
     <p><strong>Date :</strong> <span id="print-date"></span> — <strong>Secteur :</strong> <span id="print-ville"></span> — <strong>Devis réalisé par :</strong> <span id="print-par"></span></p>
   </div>
-  <h1><img src="logo-axeoservices.jpg" alt="Axeo Services" class="logo"> Tarificateur — Prestations de vitrerie</h1>
+  <h1>Tarificateur — Prestations de vitrerie</h1>
   <p class="subtitle">Nettoyage de vitres, de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
 
   <div class="card">
@@ -103,13 +101,7 @@
       </div>
       <div class="field">
         <label for="realise-par">Devis réalisé par</label>
-        <select id="realise-par">
-          <option value="Jessica">Jessica</option>
-          <option value="Morgane">Morgane</option>
-          <option value="Pierre">Pierre</option>
-          <option value="Stéphane">Stéphane</option>
-          <option value="Véronique">Véronique</option>
-        </select>
+        <select id="realise-par"></select>
       </div>
     </div>
   </div>
@@ -178,6 +170,7 @@
       <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
       <div class="ligne"><span>Frais de déplacement (forfait)</span><span id="total-deplacement">30,00 €</span></div>
       <div class="ligne"><span>Remise commerciale (<span id="remise-affiche">0</span> %)</span><span id="total-remise">- 0,00 €</span></div>
+      <div class="ligne" id="ligne-economie" style="display:none;"><span>Économie Formule 4 saisons</span><span id="total-economie">0,00 €</span></div>
       <div class="ligne ttc"><span>Total TTC</span><span id="total-ttc">85,00 €</span></div>
       <div class="ligne"><span>dont TVA (<span id="taux-tva-affiche">10</span> %)</span><span id="total-tva">5,00 €</span></div>
       <div class="ligne"><span>Total HT (indicatif)</span><span id="total-ht">50,00 €</span></div>
@@ -214,6 +207,10 @@
       </div>
       <div class="supp" id="taux-villes"></div>
       <div class="supp" id="supplements"></div>
+      <div style="margin-top:20px; max-width:300px;">
+        <label for="liste-par">Devis réalisé par (un nom par ligne)</label>
+        <textarea id="liste-par" rows="5" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
+      </div>
     </details>
   </div>
 </div>
@@ -226,6 +223,7 @@ const TARIFS = {
     "Nettoyage de terrasse"
   ],
   villes: ["Armentières", "Hazebrouck", "Dunkerque"],
+  realisesPar: ["Jessica", "Morgane", "Pierre", "Stéphane", "Véronique"],
   tauxHoraire: {
     "Armentières": 55,
     "Hazebrouck": 52.5,
@@ -248,7 +246,8 @@ const state = {
   ville: "Armentières",
   prestation: "Nettoyage de vitres",
   duree: 1,
-  remise: 0
+  remise: 0,
+  realisePar: "Jessica"
 };
 
 const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
@@ -258,11 +257,11 @@ function dureeHeures() {
   return Number(state.duree) || 0;
 }
 
-function tauxHoraireTTC() {
+function tauxHoraireTTC(avecSaisons = true) {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[state.prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
-  const remiseSaisons = el("formule-saisons").checked ? 0.85 : 1;
+  const remiseSaisons = (avecSaisons && el("formule-saisons").checked) ? 0.85 : 1;
   const duree = dureeHeures();
   const remiseDuree = duree > 6 ? 0.95 : (duree > 3 ? 0.975 : 1);
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
@@ -284,7 +283,17 @@ function renderPrestations() {
   select.value = state.prestation;
 }
 
+function renderRealisePar() {
+  const select = el("realise-par");
+  select.innerHTML = TARIFS.realisesPar
+    .map((n) => `<option value="${n}">${n}</option>`)
+    .join("");
+  select.value = TARIFS.realisesPar.includes(state.realisePar) ? state.realisePar : (TARIFS.realisesPar[0] || "");
+  state.realisePar = select.value;
+}
+
 function renderTarifs() {
+  el("liste-par").value = TARIFS.realisesPar.join("\n");
   el("taux-villes").innerHTML = TARIFS.villes
     .map((v) => `
       <div>
@@ -316,6 +325,14 @@ function calculer() {
   const prestationsAff = Math.ceil(prestations);
   const remiseAff = Math.ceil(remise);
   const totalTTC = prestationsAff + frais - remiseAff;
+
+  const prestationsSaisons = dureeFacturee * taux * 0.85;
+  const remiseSaisonsMontant = (prestationsSaisons + frais) * (state.remise / 100);
+  const totalSaisons = Math.ceil(prestationsSaisons) + frais - Math.ceil(remiseSaisonsMontant);
+  const economie = totalTTC - totalSaisons;
+  const demandeCochee = el("formule-demande").checked;
+  el("ligne-economie").style.display = demandeCochee ? "" : "none";
+  el("total-economie").textContent = eur.format(economie);
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
@@ -472,7 +489,16 @@ el("type-entreprise").addEventListener("change", (e) => {
   syncPrint();
 });
 el("date").addEventListener("input", syncPrint);
-el("realise-par").addEventListener("change", syncPrint);
+el("realise-par").addEventListener("change", (e) => {
+  state.realisePar = e.target.value;
+  syncPrint();
+});
+
+el("liste-par").addEventListener("input", (e) => {
+  TARIFS.realisesPar = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean);
+  renderRealisePar();
+  syncPrint();
+});
 el("ville").addEventListener("change", () => { syncPrint(); });
 
 el("imprimer").addEventListener("click", () => { syncPrint(); window.print(); });
@@ -480,6 +506,7 @@ el("imprimer").addEventListener("click", () => { syncPrint(); window.print(); })
 el("date").value = new Date().toLocaleDateString("fr-FR");
 renderVilles();
 renderPrestations();
+renderRealisePar();
 renderTarifs();
 calculer();
 majBlocsSpecifiques();
