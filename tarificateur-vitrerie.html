@@ -549,10 +549,12 @@ el("client").addEventListener("input", syncPrint);
 el("type-particulier").addEventListener("change", (e) => {
   if (e.target.checked) el("type-entreprise").checked = false;
   syncPrint();
+  calculer();
 });
 el("type-entreprise").addEventListener("change", (e) => {
   if (e.target.checked) el("type-particulier").checked = false;
   syncPrint();
+  calculer();
 });
 el("date").addEventListener("input", syncPrint);
 el("realise-par").addEventListener("change", (e) => {
