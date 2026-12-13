@@ -59,6 +59,10 @@
   }
   .btn:hover { background: #0b3a63; }
   .print-only { display: none; }
+  #nb-vitres, #m2-veranda, #m2-terrasse, #vitres-calc, #veranda-calc, #terrasse-calc {
+    background-color: #d9f2e3;
+    border-color: #57a773;
+  }
   @media print {
     body { background: #fff; padding: 0; }
     .no-print { display: none !important; }
@@ -117,8 +121,6 @@
         <label for="duree">Durée d'intervention (heures, décimal — ex. 1,5 pour 1 h 30)</label>
         <input type="number" id="duree" min="1.5" step="0.25" value="1.5">
       </div>
-    </div>
-    <div class="row" style="margin-top:12px;">
       <div class="field" id="bloc-vitres" style="display:none;">
         <label for="nb-vitres">Nombre de vitres</label>
         <input type="number" id="nb-vitres" min="0" step="1" value="0">
@@ -161,16 +163,19 @@
         <label for="remise">Remise commerciale (%) — max 5 %</label>
         <input type="number" id="remise" min="0" max="5" step="0.5" value="0">
       </div>
+      <div class="field" id="bloc-economie" style="min-width:220px; display:none;">
+        <label for="economie-affiche">Économie Formule 4 saisons</label>
+        <input type="text" id="economie-affiche" readonly value="0,00 €">
+      </div>
     </div>
   </div>
 
   <div class="card">
-    <h2>Total</h2>
+    <h2>Tarification</h2>
     <div class="totaux">
       <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
       <div class="ligne"><span>Frais de déplacement (forfait)</span><span id="total-deplacement">30,00 €</span></div>
       <div class="ligne"><span>Remise commerciale (<span id="remise-affiche">0</span> %)</span><span id="total-remise">- 0,00 €</span></div>
-      <div class="ligne" id="ligne-economie" style="display:none;"><span>Économie Formule 4 saisons</span><span id="total-economie">0,00 €</span></div>
       <div class="ligne ttc"><span>Total TTC</span><span id="total-ttc">85,00 €</span></div>
       <div class="ligne"><span>dont TVA (<span id="taux-tva-affiche">10</span> %)</span><span id="total-tva">5,00 €</span></div>
       <div class="ligne"><span>Total HT (indicatif)</span><span id="total-ht">50,00 €</span></div>
@@ -182,7 +187,7 @@
 
   <div class="card no-print">
     <details>
-      <summary>Modifier les tarifs</summary>
+      <summary>Paramètres tarificateur</summary>
       <div class="bloc-global">
         <div>
           <label for="duree-min">Temps passé minimum facturé (h)</label>
@@ -210,6 +215,14 @@
       <div style="margin-top:20px; max-width:300px;">
         <label for="liste-par">Devis réalisé par (un nom par ligne)</label>
         <textarea id="liste-par" rows="5" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
+      </div>
+      <div style="margin-top:20px; max-width:300px;">
+        <label for="liste-villes">Secteurs (un par ligne)</label>
+        <textarea id="liste-villes" rows="4" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
+      </div>
+      <div style="margin-top:20px; max-width:300px;">
+        <label for="liste-prestations">Natures de prestation (une par ligne)</label>
+        <textarea id="liste-prestations" rows="4" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
       </div>
     </details>
   </div>
@@ -267,12 +280,18 @@ function tauxHoraireTTC(avecSaisons = true) {
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
 }
 
+function listeDepuisTexte(texte) {
+  return texte.split("\n").map((s) => s.trim()).filter(Boolean);
+}
+
 function renderVilles() {
   const select = el("ville");
   select.innerHTML = TARIFS.villes
     .map((v) => `<option value="${v}">${v}</option>`)
     .join("");
   select.value = state.ville;
+  if (!select.value) select.value = TARIFS.villes[0] || "";
+  state.ville = select.value;
 }
 
 function renderPrestations() {
@@ -281,6 +300,8 @@ function renderPrestations() {
     .map((p) => `<option value="${p}">${p}</option>`)
     .join("");
   select.value = state.prestation;
+  if (!select.value) select.value = TARIFS.prestations[0] || "";
+  state.prestation = select.value;
 }
 
 function renderRealisePar() {
@@ -293,12 +314,11 @@ function renderRealisePar() {
 }
 
 function renderTarifs() {
-  el("liste-par").value = TARIFS.realisesPar.join("\n");
   el("taux-villes").innerHTML = TARIFS.villes
     .map((v) => `
       <div>
         <label>Taux horaire ${v} (€/h TTC)</label>
-        <input type="number" min="0" step="0.5" value="${TARIFS.tauxHoraire[v]}" data-ville="${v}">
+        <input type="number" min="0" step="0.5" value="${TARIFS.tauxHoraire[v] || 0}" data-ville="${v}">
       </div>`)
     .join("");
   el("duree-min").value = TARIFS.dureeMinimum;
@@ -310,7 +330,7 @@ function renderTarifs() {
     .map((p) => `
       <div>
         <label>Majoration ${p} (%)</label>
-        <input type="number" min="0" step="1" value="${TARIFS.majoration[p]}" data-prestation="${p}">
+        <input type="number" min="0" step="1" value="${TARIFS.majoration[p] || 0}" data-prestation="${p}">
       </div>`)
     .join("");
 }
@@ -327,12 +347,10 @@ function calculer() {
   const totalTTC = prestationsAff + frais - remiseAff;
 
   const prestationsSaisons = dureeFacturee * taux * 0.85;
-  const remiseSaisonsMontant = (prestationsSaisons + frais) * (state.remise / 100);
-  const totalSaisons = Math.ceil(prestationsSaisons) + frais - Math.ceil(remiseSaisonsMontant);
-  const economie = totalTTC - totalSaisons;
+  const economie = Math.ceil(prestations) - Math.ceil(prestationsSaisons);
   const demandeCochee = el("formule-demande").checked;
-  el("ligne-economie").style.display = demandeCochee ? "" : "none";
-  el("total-economie").textContent = eur.format(economie);
+  el("bloc-economie").style.display = demandeCochee ? "" : "none";
+  el("economie-affiche").value = eur.format(economie);
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
@@ -495,9 +513,27 @@ el("realise-par").addEventListener("change", (e) => {
 });
 
 el("liste-par").addEventListener("input", (e) => {
-  TARIFS.realisesPar = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean);
+  TARIFS.realisesPar = listeDepuisTexte(e.target.value);
   renderRealisePar();
   syncPrint();
+});
+
+el("liste-villes").addEventListener("input", (e) => {
+  TARIFS.villes = listeDepuisTexte(e.target.value);
+  TARIFS.villes.forEach((v) => { if (!(v in TARIFS.tauxHoraire)) TARIFS.tauxHoraire[v] = 0; });
+  renderVilles();
+  renderTarifs();
+  calculer();
+  syncPrint();
+});
+
+el("liste-prestations").addEventListener("input", (e) => {
+  TARIFS.prestations = listeDepuisTexte(e.target.value);
+  TARIFS.prestations.forEach((p) => { if (!(p in TARIFS.majoration)) TARIFS.majoration[p] = 0; });
+  renderPrestations();
+  renderTarifs();
+  majBlocsSpecifiques();
+  calculer();
 });
 el("ville").addEventListener("change", () => { syncPrint(); });
 
@@ -508,6 +544,9 @@ renderVilles();
 renderPrestations();
 renderRealisePar();
 renderTarifs();
+el("liste-par").value = TARIFS.realisesPar.join("\n");
+el("liste-villes").value = TARIFS.villes.join("\n");
+el("liste-prestations").value = TARIFS.prestations.join("\n");
 calculer();
 majBlocsSpecifiques();
 majBlocRemise();
