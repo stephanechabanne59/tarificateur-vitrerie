@@ -64,7 +64,7 @@
   .print-only { display: none; }
   .aide-label { font-size: 0.75rem; font-weight: 600; color: #2f7d4f; align-self: flex-end; padding-bottom: 9px; white-space: nowrap; }
   .champ-vert { background-color: #d9f2e3; border-color: #57a773; }
-  .ligne-prestation { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; padding: 10px 0; border-bottom: 1px dashed #e5e7eb; }
+  .ligne-prestation { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; padding: 12px 14px; margin-bottom: 10px; background: #eef5fb; border: 1px solid #c9ddee; border-radius: 10px; }
   .lp-extra { display: flex; gap: 16px; align-items: flex-end; }
   .lp-temps { width: 80px; }
   .lp-calc { margin-left: -10px; }
@@ -145,6 +145,17 @@
 
   <div class="card">
     <h2>Tarification</h2>
+    <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
+      <thead>
+        <tr style="border-bottom:2px solid #0f4c81; text-align:left;"><th>Prestation</th><th>Durée (h)</th><th style="text-align:right;">Tarif</th></tr>
+      </thead>
+      <tbody id="tab-recap-body"></tbody>
+      <tfoot>
+        <tr style="border-top:1px solid #d1d5db;"><td colspan="2">Frais de déplacement</td><td style="text-align:right;" id="tab-frais">0,00 €</td></tr>
+        <tr><td colspan="2">Remise commerciale (<span id="tab-remise-pct">0</span> %)</td><td style="text-align:right;" id="tab-remise">- 0,00 €</td></tr>
+        <tr style="border-top:2px solid #0f4c81; font-weight:700;"><td colspan="2">Total TTC</td><td style="text-align:right;" id="tab-ttc">0,00 €</td></tr>
+      </tfoot>
+    </table>
     <div class="totaux">
       <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
       <div class="ligne"><span>Frais de déplacement (forfait)</span><span id="total-deplacement">30,00 €</span></div>
@@ -211,7 +222,8 @@ const TARIFS = {
   prestations: [
     "Nettoyage de vitres",
     "Nettoyage de véranda",
-    "Nettoyage de terrasse"
+    "Nettoyage de terrasse",
+    "Nettoyage de persiennes"
   ],
   villes: ["Armentières", "Hazebrouck", "Dunkerque"],
   realisesPar: ["Jessica", "Morgane", "Pierre", "Stéphane", "Véronique"],
@@ -267,7 +279,8 @@ function tempsEstime(prestation, qte) {
   if (prestation === "Nettoyage de vitres") {
     return arrondiSupTranche05(qte * (tps !== undefined ? tps : 12) / 60);
   }
-  return arrondiSupTranche05(qte * (tps !== undefined ? tps : 1) / 10);
+  const coef = prestation === "Nettoyage de persiennes" ? 0.75 : 1;
+  return arrondiSupTranche05(qte * (tps !== undefined ? tps : 1) / 10 * coef);
 }
 
 function extraLigneHtml(prestation) {
@@ -278,7 +291,7 @@ function extraLigneHtml(prestation) {
       <div class="field lp-calc"><label>Temps estimé</label><input type="text" class="lp-temps champ-vert" readonly value="0"></div>
     </div>`;
   }
-  if (prestation === "Nettoyage de véranda" || prestation === "Nettoyage de terrasse") {
+  if (prestation === "Nettoyage de véranda" || prestation === "Nettoyage de terrasse" || prestation === "Nettoyage de persiennes") {
     return `<div class="lp-extra">
       <span class="aide-label">Aide à la décision</span>
       <div class="field"><label>m²</label><input type="number" class="lp-qte champ-vert" min="0" step="0.5" value="0"></div>
@@ -417,6 +430,16 @@ function calculer() {
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
   const tva = totalTTC - ht;
+
+  el("tab-recap-body").innerHTML = state.lignes.map((l) => {
+    const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
+    const tarif = dureeFacturee * tauxHoraireTTC(l.prestation, dureeTot);
+    return `<tr style="border-bottom:1px solid #e5e7eb;"><td>${l.prestation}</td><td>${dureeFacturee.toFixed(2).replace(".", ",")}</td><td style="text-align:right;">${eur.format(tarif)}</td></tr>`;
+  }).join("");
+  el("tab-frais").textContent = eur.format(frais);
+  el("tab-remise-pct").textContent = state.remise;
+  el("tab-remise").textContent = "- " + eur.format(remiseAff);
+  el("tab-ttc").textContent = eur.format(totalTTC);
 
   const tauxMoyen = dureeFactureeTot > 0 ? prestations / dureeFactureeTot : 0;
   el("taux-apercu").textContent = tauxMoyen.toFixed(2).replace(".", ",") + " €/h";
