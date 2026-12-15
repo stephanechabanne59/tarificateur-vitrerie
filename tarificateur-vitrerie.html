@@ -63,12 +63,11 @@
   .btn:hover { background: #0b3a63; }
   .print-only { display: none; }
   .aide-label { font-size: 0.75rem; font-weight: 600; color: #2f7d4f; align-self: flex-end; padding-bottom: 9px; white-space: nowrap; }
-  #vitres-calc, #veranda-calc, #terrasse-calc { width: 80px; }
-  #bloc-vitres-calc, #bloc-veranda-calc, #bloc-terrasse-calc { margin-left: -10px; }
-  #nb-vitres, #m2-veranda, #m2-terrasse, #vitres-calc, #veranda-calc, #terrasse-calc {
-    background-color: #d9f2e3;
-    border-color: #57a773;
-  }
+  .champ-vert { background-color: #d9f2e3; border-color: #57a773; }
+  .ligne-prestation { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; padding: 10px 0; border-bottom: 1px dashed #e5e7eb; }
+  .lp-extra { display: flex; gap: 16px; align-items: flex-end; }
+  .lp-temps { width: 80px; }
+  .lp-calc { margin-left: -10px; }
   @media print {
     body { background: #fff; padding: 0; }
     .no-print { display: none !important; }
@@ -118,45 +117,8 @@
 
   <div class="card">
     <h2>Prestation réalisée</h2>
-    <div class="row">
-      <div class="field">
-        <label for="prestation">Nature de la prestation</label>
-        <select id="prestation"></select>
-      </div>
-      <div class="field">
-        <label for="duree">Durée d'intervention (heures, décimal — ex. 1,5 pour 1 h 30)</label>
-        <input type="number" id="duree" min="1.5" step="0.25" value="1.5">
-      </div>
-    </div>
-    <div class="row">
-      <div class="aide-label" id="aide-vitres" style="display:none;">Aide à la décision</div>
-      <div class="field" id="bloc-vitres" style="display:none;">
-        <label for="nb-vitres">Nombre de vitres</label>
-        <input type="number" id="nb-vitres" min="0" step="1" value="0">
-      </div>
-      <div class="field" id="bloc-vitres-calc" style="display:none;">
-        <label for="vitres-calc">Temps estimé</label>
-        <input type="text" id="vitres-calc" readonly value="0">
-      </div>
-      <div class="aide-label" id="aide-veranda" style="display:none;">Aide à la décision</div>
-      <div class="field" id="bloc-veranda" style="display:none;">
-        <label for="m2-veranda">m²</label>
-        <input type="number" id="m2-veranda" min="0" step="0.5" value="0">
-      </div>
-      <div class="field" id="bloc-veranda-calc" style="display:none;">
-        <label for="veranda-calc">Temps estimé</label>
-        <input type="text" id="veranda-calc" readonly value="0">
-      </div>
-      <div class="aide-label" id="aide-terrasse" style="display:none;">Aide à la décision</div>
-      <div class="field" id="bloc-terrasse" style="display:none;">
-        <label for="m2-terrasse">m²</label>
-        <input type="number" id="m2-terrasse" min="0" step="0.5" value="0">
-      </div>
-      <div class="field" id="bloc-terrasse-calc" style="display:none;">
-        <label for="terrasse-calc">Temps estimé</label>
-        <input type="text" id="terrasse-calc" readonly value="0">
-      </div>
-    </div>
+    <div id="lignes-prestations"></div>
+    <button type="button" id="btn-ajout-ligne" class="no-print" style="margin-top:10px;">+ Ajouter une prestation</button>
   </div>
 
   <div class="card">
@@ -279,8 +241,7 @@ const TARIFS = {
 
 const state = {
   ville: "Armentières",
-  prestation: "Nettoyage de vitres",
-  duree: 1,
+  lignes: [{ prestation: "Nettoyage de vitres", duree: 1.5, qte: 0 }],
   remise: 0,
   realisePar: "Jessica"
 };
@@ -288,18 +249,89 @@ const state = {
 const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 const el = (id) => document.getElementById(id);
 
-function dureeHeures() {
-  return Number(state.duree) || 0;
+function dureeTotale() {
+  return state.lignes.reduce((s, l) => s + (Number(l.duree) || 0), 0);
 }
 
-function tauxHoraireTTC(avecSaisons = true) {
+function tauxHoraireTTC(prestation, dureeTot, avecSaisons = true) {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
-  const maj = TARIFS.majoration[state.prestation] || 0;
+  const maj = TARIFS.majoration[prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
   const remiseSaisons = (avecSaisons && el("formule-saisons").checked) ? (1 - TARIFS.reductionSaisons / 100) : 1;
-  const duree = dureeHeures();
-  const remiseDuree = duree > 6 ? 0.95 : (duree > 3 ? 0.975 : 1);
+  const remiseDuree = dureeTot > 6 ? 0.95 : (dureeTot > 3 ? 0.975 : 1);
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
+}
+
+function tempsEstime(prestation, qte) {
+  const tps = TARIFS.tempsParUnite[prestation];
+  if (prestation === "Nettoyage de vitres") {
+    return arrondiSupTranche05(qte * (tps !== undefined ? tps : 12) / 60);
+  }
+  return arrondiSupTranche05(qte * (tps !== undefined ? tps : 1) / 10);
+}
+
+function extraLigneHtml(prestation) {
+  if (prestation === "Nettoyage de vitres") {
+    return `<div class="lp-extra">
+      <span class="aide-label">Aide à la décision</span>
+      <div class="field"><label>Nombre de vitres</label><input type="number" class="lp-qte champ-vert" min="0" step="1" value="0"></div>
+      <div class="field lp-calc"><label>Temps estimé</label><input type="text" class="lp-temps champ-vert" readonly value="0"></div>
+    </div>`;
+  }
+  if (prestation === "Nettoyage de véranda" || prestation === "Nettoyage de terrasse") {
+    return `<div class="lp-extra">
+      <span class="aide-label">Aide à la décision</span>
+      <div class="field"><label>m²</label><input type="number" class="lp-qte champ-vert" min="0" step="0.5" value="0"></div>
+      <div class="field lp-calc"><label>Temps estimé</label><input type="text" class="lp-temps champ-vert" readonly value="0"></div>
+    </div>`;
+  }
+  return "";
+}
+
+function renderLignes() {
+  const conteneur = el("lignes-prestations");
+  conteneur.innerHTML = state.lignes.map((l, i) => `
+    <div class="ligne-prestation" data-index="${i}">
+      <div class="field">
+        <label>Nature de la prestation</label>
+        <select class="lp-prestation">${TARIFS.prestations.map((p) => `<option value="${p}"${p === l.prestation ? " selected" : ""}>${p}</option>`).join("")}</select>
+      </div>
+      <div class="field">
+        <label>Durée d'intervention (heures, décimal — ex. 1,5 pour 1 h 30)</label>
+        <input type="number" class="lp-duree" min="1.5" step="0.25" value="${l.duree}">
+      </div>
+      ${extraLigneHtml(l.prestation)}
+      ${state.lignes.length > 1 ? '<button type="button" class="lp-suppr no-print" title="Supprimer cette ligne">✕</button>' : ""}
+    </div>`).join("");
+  conteneur.querySelectorAll(".ligne-prestation").forEach((ligneEl) => {
+    const i = Number(ligneEl.dataset.index);
+    const ligne = state.lignes[i];
+    ligneEl.querySelector(".lp-prestation").addEventListener("change", (e) => {
+      ligne.prestation = e.target.value;
+      renderLignes();
+      calculer();
+    });
+    ligneEl.querySelector(".lp-duree").addEventListener("input", (e) => {
+      ligne.duree = Number(e.target.value) || 0;
+      calculer();
+    });
+    const qte = ligneEl.querySelector(".lp-qte");
+    const temps = ligneEl.querySelector(".lp-temps");
+    if (qte && temps) {
+      temps.value = tempsEstime(ligne.prestation, ligne.qte).toFixed(2).replace(".", ",");
+      qte.addEventListener("input", (e) => {
+        ligne.qte = Number(e.target.value) || 0;
+        temps.value = tempsEstime(ligne.prestation, ligne.qte).toFixed(2).replace(".", ",");
+        calculer();
+      });
+    }
+    const suppr = ligneEl.querySelector(".lp-suppr");
+    if (suppr) suppr.addEventListener("click", () => {
+      state.lignes.splice(i, 1);
+      renderLignes();
+      calculer();
+    });
+  });
 }
 
 function listeDepuisTexte(texte) {
@@ -317,13 +349,7 @@ function renderVilles() {
 }
 
 function renderPrestations() {
-  const select = el("prestation");
-  select.innerHTML = TARIFS.prestations
-    .map((p) => `<option value="${p}">${p}</option>`)
-    .join("");
-  select.value = state.prestation;
-  if (!select.value) select.value = TARIFS.prestations[0] || "";
-  state.prestation = select.value;
+  renderLignes();
 }
 
 function renderRealisePar() {
@@ -366,17 +392,23 @@ function renderTarifs() {
 }
 
 function calculer() {
-  const duree = dureeHeures();
-  const taux = tauxHoraireTTC();
-  const dureeFacturee = Math.max(duree, TARIFS.dureeMinimum);
-  const prestations = dureeFacturee * taux;
-  const frais = duree > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
+  const dureeTot = dureeTotale();
+  let prestations = 0;
+  let prestationsSaisons = 0;
+  let dureeFactureeTot = 0;
+  for (const l of state.lignes) {
+    const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
+    const taux = tauxHoraireTTC(l.prestation, dureeTot);
+    prestations += dureeFacturee * taux;
+    prestationsSaisons += dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
+    dureeFactureeTot += dureeFacturee;
+  }
+  const frais = dureeTot > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
   const remise = (prestations + frais) * (state.remise / 100);
   const prestationsAff = Math.ceil(prestations);
   const remiseAff = Math.ceil(remise);
   const totalTTC = prestationsAff + frais - remiseAff;
 
-  const prestationsSaisons = dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
   const economie = Math.ceil(prestations) - Math.ceil(prestationsSaisons);
   const demandeCochee = el("formule-demande").checked;
   el("bloc-economie").style.display = demandeCochee ? "" : "none";
@@ -386,7 +418,8 @@ function calculer() {
   const ht = totalTTC / (1 + tauxTVA / 100);
   const tva = totalTTC - ht;
 
-  el("taux-apercu").textContent = taux.toFixed(2).replace(".", ",") + " €/h";
+  const tauxMoyen = dureeFactureeTot > 0 ? prestations / dureeFactureeTot : 0;
+  el("taux-apercu").textContent = tauxMoyen.toFixed(2).replace(".", ",") + " €/h";
   el("total-prestations").textContent = eur.format(prestationsAff);
   el("total-deplacement").textContent = eur.format(frais);
   el("remise-affiche").textContent = state.remise;
@@ -402,62 +435,21 @@ el("ville").addEventListener("change", (e) => {
   calculer();
 });
 
-function majBlocsSpecifiques() {
-  const p = state.prestation;
-  const isVitres = p === "Nettoyage de vitres";
-  const isVeranda = p === "Nettoyage de véranda";
-  const isTerrasse = p === "Nettoyage de terrasse";
-  el("aide-vitres").style.display = isVitres ? "" : "none";
-  el("bloc-vitres").style.display = isVitres ? "" : "none";
-  el("bloc-vitres-calc").style.display = isVitres ? "" : "none";
-  el("aide-veranda").style.display = isVeranda ? "" : "none";
-  el("bloc-veranda").style.display = isVeranda ? "" : "none";
-  el("bloc-veranda-calc").style.display = isVeranda ? "" : "none";
-  el("aide-terrasse").style.display = isTerrasse ? "" : "none";
-  el("bloc-terrasse").style.display = isTerrasse ? "" : "none";
-  el("bloc-terrasse-calc").style.display = isTerrasse ? "" : "none";
-}
-
-el("prestation").addEventListener("change", (e) => {
-  state.prestation = e.target.value;
-  majBlocsSpecifiques();
-  calculer();
-});
-
 function arrondiSupTranche05(valeur) {
   return Math.ceil(valeur * 2) / 2;
 }
-
-el("nb-vitres").addEventListener("input", (e) => {
-  const nb = Number(e.target.value) || 0;
-  const tps = TARIFS.tempsParUnite["Nettoyage de vitres"] !== undefined ? TARIFS.tempsParUnite["Nettoyage de vitres"] : 12;
-  el("vitres-calc").value = arrondiSupTranche05(nb * tps / 60).toFixed(2).replace(".", ",");
-  calculer();
-});
-
-el("m2-veranda").addEventListener("input", (e) => {
-  const m2 = Number(e.target.value) || 0;
-  const tps = TARIFS.tempsParUnite["Nettoyage de véranda"] !== undefined ? TARIFS.tempsParUnite["Nettoyage de véranda"] : 1.25;
-  el("veranda-calc").value = arrondiSupTranche05(m2 * tps / 10).toFixed(2).replace(".", ",");
-  calculer();
-});
-
-el("m2-terrasse").addEventListener("input", (e) => {
-  const m2 = Number(e.target.value) || 0;
-  const tps = TARIFS.tempsParUnite["Nettoyage de terrasse"] !== undefined ? TARIFS.tempsParUnite["Nettoyage de terrasse"] : 1.5;
-  el("terrasse-calc").value = arrondiSupTranche05(m2 * tps / 10).toFixed(2).replace(".", ",");
-  calculer();
-});
 
 el("temps-unite").addEventListener("input", (e) => {
   const p = e.target.dataset.prestation;
   if (!p) return;
   TARIFS.tempsParUnite[p] = Number(e.target.value) || 0;
+  renderLignes();
   calculer();
 });
 
-el("duree").addEventListener("input", (e) => {
-  state.duree = Number(e.target.value) || 0;
+el("btn-ajout-ligne").addEventListener("click", () => {
+  state.lignes.push({ prestation: TARIFS.prestations[0] || "", duree: 1.5, qte: 0 });
+  renderLignes();
   calculer();
 });
 
@@ -582,7 +574,6 @@ el("liste-prestations").addEventListener("input", (e) => {
   TARIFS.prestations.forEach((p) => { if (!(p in TARIFS.majoration)) TARIFS.majoration[p] = 0; });
   renderPrestations();
   renderTarifs();
-  majBlocsSpecifiques();
   calculer();
 });
 el("ville").addEventListener("change", () => { syncPrint(); });
@@ -598,7 +589,6 @@ el("liste-par").value = TARIFS.realisesPar.join("\n");
 el("liste-villes").value = TARIFS.villes.join("\n");
 el("liste-prestations").value = TARIFS.prestations.join("\n");
 calculer();
-majBlocsSpecifiques();
 majBlocRemise();
 syncPrint();
 </script>
