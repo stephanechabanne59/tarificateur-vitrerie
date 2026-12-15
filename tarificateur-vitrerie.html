@@ -396,10 +396,9 @@ function renderTarifs() {
 
 function calculer() {
   const dureeTot = dureeTotale();
-  const frais = dureeTot > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
   const nbLignes = state.lignes.length;
-  const fraisC = Math.round(frais * 100);
-  const fraisParLigneC = Math.floor(fraisC / nbLignes);
+  const fraisUnitaire = dureeTot > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
+  const frais = fraisUnitaire * nbLignes;
   let prestations = 0;
   let prestationsAff = 0;
   let remiseAff = 0;
@@ -411,12 +410,11 @@ function calculer() {
     const taux = tauxHoraireTTC(l.prestation, dureeTot);
     const tarif = dureeFacturee * taux;
     const tarifAff = Math.ceil(tarif);
-    const remiseLigne = Math.ceil(tarif * (state.remise / 100));
-    const fraisLigneC = i < nbLignes - 1 ? fraisParLigneC : fraisC - fraisParLigneC * (nbLignes - 1);
+    const remiseLigne = Math.ceil((tarif + fraisUnitaire) * (state.remise / 100));
     l._tarif = tarif;
     l._tarifAff = tarifAff;
     l._remise = remiseLigne;
-    l._frais = fraisLigneC / 100;
+    l._frais = fraisUnitaire;
     l._tarifTTC = tarifAff - remiseLigne + l._frais;
     prestations += tarif;
     prestationsAff += tarifAff;
