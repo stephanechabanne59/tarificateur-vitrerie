@@ -410,7 +410,7 @@ function calculer() {
     const taux = tauxHoraireTTC(l.prestation, dureeTot);
     const tarif = dureeFacturee * taux;
     const tarifAff = Math.ceil(tarif);
-    const remiseLigne = Math.ceil(tarif * (state.remise / 100));
+    const remiseLigne = Math.ceil((tarif + fraisUnitaire) * (state.remise / 100));
     l._tarif = tarif;
     l._tarifAff = tarifAff;
     l._remise = remiseLigne;
