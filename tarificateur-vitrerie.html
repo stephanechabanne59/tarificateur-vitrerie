@@ -411,7 +411,7 @@ function calculer() {
   let dureeFactureeTot = 0;
   state.lignes.forEach((l, i) => {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
-    const taux = tauxHoraireTTC(l.prestation, dureeTot);
+    const taux = tauxHoraireTTC(l.prestation, Number(l.duree) || 0);
     const tarif = dureeFacturee * taux;
     const tarifAff = arrondiSupTranche05(tarif);
     const remiseLigne = Math.ceil((tarifAff + fraisUnitaire) * (state.remise / 100));
@@ -439,7 +439,7 @@ function calculer() {
 
   el("tab-recap-body").innerHTML = state.lignes.map((l, i) => {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
-    const taux = tauxHoraireTTC(l.prestation, dureeTot);
+    const taux = tauxHoraireTTC(l.prestation, Number(l.duree) || 0);
     return `<tr style="border-bottom:1px solid #e5e7eb;">
       <td>${l.prestation}</td>
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
