@@ -404,22 +404,35 @@ function renderTarifs() {
 
 function calculer() {
   const dureeTot = dureeTotale();
+  const frais = dureeTot > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
+  const nbLignes = state.lignes.length;
+  const fraisC = Math.round(frais * 100);
+  const fraisParLigneC = Math.floor(fraisC / nbLignes);
   let prestations = 0;
   let prestationsAff = 0;
+  let remiseAff = 0;
+  let totalTTC = 0;
   let prestationsSaisons = 0;
   let dureeFactureeTot = 0;
-  for (const l of state.lignes) {
+  state.lignes.forEach((l, i) => {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
     const taux = tauxHoraireTTC(l.prestation, dureeTot);
-    prestations += dureeFacturee * taux;
-    prestationsAff += Math.ceil(dureeFacturee * taux);
+    const tarif = dureeFacturee * taux;
+    const tarifAff = Math.ceil(tarif);
+    const remiseLigne = Math.ceil(tarif * (state.remise / 100));
+    const fraisLigneC = i < nbLignes - 1 ? fraisParLigneC : fraisC - fraisParLigneC * (nbLignes - 1);
+    l._tarif = tarif;
+    l._tarifAff = tarifAff;
+    l._remise = remiseLigne;
+    l._frais = fraisLigneC / 100;
+    l._tarifTTC = tarifAff - remiseLigne + l._frais;
+    prestations += tarif;
+    prestationsAff += tarifAff;
+    remiseAff += remiseLigne;
+    totalTTC += l._tarifTTC;
     prestationsSaisons += dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
     dureeFactureeTot += dureeFacturee;
-  }
-  const frais = dureeTot > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
-  const remise = (prestations + frais) * (state.remise / 100);
-  const remiseAff = Math.ceil(remise);
-  const totalTTC = prestationsAff + frais - remiseAff;
+  });
 
   const economie = Math.ceil(prestations) - Math.ceil(prestationsSaisons);
   const demandeCochee = el("formule-demande").checked;
@@ -430,21 +443,18 @@ function calculer() {
   const ht = totalTTC / (1 + tauxTVA / 100);
   const tva = totalTTC - ht;
 
-  const nbLignes = state.lignes.length;
   el("tab-recap-body").innerHTML = state.lignes.map((l, i) => {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
     const taux = tauxHoraireTTC(l.prestation, dureeTot);
-    const tarif = dureeFacturee * taux;
-    const derniere = i === nbLignes - 1;
-    const tarifTTC = Math.ceil(tarif) + (derniere ? frais - remiseAff : 0);
+    const derniere = i === state.lignes.length - 1;
     return `<tr style="border-bottom:1px solid #e5e7eb;${derniere ? " font-weight:700; border-top:2px solid #0f4c81;" : ""}">
       <td>${l.prestation}</td>
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
       <td style="text-align:right;">${taux.toFixed(2).replace(".", ",")} €/h</td>
-      <td style="text-align:right;">${eur.format(tarif)}</td>
-      <td style="text-align:right;">${eur.format(tarifTTC)}</td>
-      <td style="text-align:right;">${derniere ? eur.format(frais) : ""}</td>
-      <td style="text-align:right;">${derniere ? "- " + eur.format(remiseAff) : ""}</td>
+      <td style="text-align:right;">${eur.format(l._tarif)}</td>
+      <td style="text-align:right;">${eur.format(l._tarifTTC)}</td>
+      <td style="text-align:right;">${eur.format(l._frais)}</td>
+      <td style="text-align:right;">- ${eur.format(l._remise)}</td>
       <td style="text-align:right;">${derniere ? eur.format(totalTTC) : ""}</td>
     </tr>`;
   }).join("");
