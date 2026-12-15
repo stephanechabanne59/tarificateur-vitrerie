@@ -129,8 +129,8 @@
     <div class="row">
       <div class="field" style="min-width:300px;">
         <label>Formule</label>
-        <label style="font-weight:400;"><input type="checkbox" id="formule-demande" checked> Prestation à la demande</label>
-        <label style="font-weight:400;"><input type="checkbox" id="formule-saisons"> Formule 4 saisons</label>
+        <label style="font-weight:400;"><input type="radio" name="formule-choix" id="formule-demande" checked> Prestation à la demande</label>
+        <label style="font-weight:400;"><input type="radio" name="formule-choix" id="formule-saisons"> Formule 4 saisons</label>
       </div>
       <div class="field" id="bloc-remise" style="min-width:220px; display:none;">
         <label for="remise">Remise commerciale (%) — max 5 %</label>
@@ -147,14 +147,12 @@
     <h2>Tarification</h2>
     <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
-        <tr style="border-bottom:2px solid #0f4c81; text-align:left;"><th>Prestation</th><th>Durée (h)</th><th style="text-align:right;">Tarif</th></tr>
+        <tr style="border-bottom:2px solid #0f4c81; text-align:left;">
+          <th>Prestation</th><th>Durée (h)</th><th style="text-align:right;">Taux horaire</th><th style="text-align:right;">Tarif prestation</th><th style="text-align:right;">Tarif TTC</th>
+          <th style="text-align:right;">Frais déplacement</th><th style="text-align:right;">Remise (<span id="tab-remise-pct">0</span> %)</th><th style="text-align:right;">TOTAL TTC</th>
+        </tr>
       </thead>
       <tbody id="tab-recap-body"></tbody>
-      <tfoot>
-        <tr style="border-top:1px solid #d1d5db;"><td colspan="2">Frais de déplacement</td><td style="text-align:right;" id="tab-frais">0,00 €</td></tr>
-        <tr><td colspan="2">Remise commerciale (<span id="tab-remise-pct">0</span> %)</td><td style="text-align:right;" id="tab-remise">- 0,00 €</td></tr>
-        <tr style="border-top:2px solid #0f4c81; font-weight:700;"><td colspan="2">Total TTC</td><td style="text-align:right;" id="tab-ttc">0,00 €</td></tr>
-      </tfoot>
     </table>
     <div class="totaux">
       <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
@@ -407,18 +405,19 @@ function renderTarifs() {
 function calculer() {
   const dureeTot = dureeTotale();
   let prestations = 0;
+  let prestationsAff = 0;
   let prestationsSaisons = 0;
   let dureeFactureeTot = 0;
   for (const l of state.lignes) {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
     const taux = tauxHoraireTTC(l.prestation, dureeTot);
     prestations += dureeFacturee * taux;
+    prestationsAff += Math.ceil(dureeFacturee * taux);
     prestationsSaisons += dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
     dureeFactureeTot += dureeFacturee;
   }
   const frais = dureeTot > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
   const remise = (prestations + frais) * (state.remise / 100);
-  const prestationsAff = Math.ceil(prestations);
   const remiseAff = Math.ceil(remise);
   const totalTTC = prestationsAff + frais - remiseAff;
 
@@ -431,15 +430,25 @@ function calculer() {
   const ht = totalTTC / (1 + tauxTVA / 100);
   const tva = totalTTC - ht;
 
-  el("tab-recap-body").innerHTML = state.lignes.map((l) => {
+  const nbLignes = state.lignes.length;
+  el("tab-recap-body").innerHTML = state.lignes.map((l, i) => {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
-    const tarif = dureeFacturee * tauxHoraireTTC(l.prestation, dureeTot);
-    return `<tr style="border-bottom:1px solid #e5e7eb;"><td>${l.prestation}</td><td>${dureeFacturee.toFixed(2).replace(".", ",")}</td><td style="text-align:right;">${eur.format(tarif)}</td></tr>`;
+    const taux = tauxHoraireTTC(l.prestation, dureeTot);
+    const tarif = dureeFacturee * taux;
+    const derniere = i === nbLignes - 1;
+    const tarifTTC = Math.ceil(tarif) + (derniere ? frais - remiseAff : 0);
+    return `<tr style="border-bottom:1px solid #e5e7eb;${derniere ? " font-weight:700; border-top:2px solid #0f4c81;" : ""}">
+      <td>${l.prestation}</td>
+      <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
+      <td style="text-align:right;">${taux.toFixed(2).replace(".", ",")} €/h</td>
+      <td style="text-align:right;">${eur.format(tarif)}</td>
+      <td style="text-align:right;">${eur.format(tarifTTC)}</td>
+      <td style="text-align:right;">${derniere ? eur.format(frais) : ""}</td>
+      <td style="text-align:right;">${derniere ? "- " + eur.format(remiseAff) : ""}</td>
+      <td style="text-align:right;">${derniere ? eur.format(totalTTC) : ""}</td>
+    </tr>`;
   }).join("");
-  el("tab-frais").textContent = eur.format(frais);
   el("tab-remise-pct").textContent = state.remise;
-  el("tab-remise").textContent = "- " + eur.format(remiseAff);
-  el("tab-ttc").textContent = eur.format(totalTTC);
 
   const tauxMoyen = dureeFactureeTot > 0 ? prestations / dureeFactureeTot : 0;
   el("taux-apercu").textContent = tauxMoyen.toFixed(2).replace(".", ",") + " €/h";
