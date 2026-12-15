@@ -279,7 +279,8 @@ function tempsEstime(prestation, qte) {
   if (prestation === "Nettoyage de vitres") {
     return arrondiSupTranche05(qte * (tps !== undefined ? tps : 12) / 60);
   }
-  return arrondiSupTranche05(qte * (tps !== undefined ? tps : 1) / 10);
+  const coef = prestation === "Nettoyage de persiennes" ? 0.75 : 1;
+  return arrondiSupTranche05(qte * (tps !== undefined ? tps : 1) / 10 * coef);
 }
 
 function extraLigneHtml(prestation) {
@@ -290,7 +291,7 @@ function extraLigneHtml(prestation) {
       <div class="field lp-calc"><label>Temps estimé</label><input type="text" class="lp-temps champ-vert" readonly value="0"></div>
     </div>`;
   }
-  if (prestation === "Nettoyage de véranda" || prestation === "Nettoyage de terrasse") {
+  if (prestation === "Nettoyage de véranda" || prestation === "Nettoyage de terrasse" || prestation === "Nettoyage de persiennes") {
     return `<div class="lp-extra">
       <span class="aide-label">Aide à la décision</span>
       <div class="field"><label>m²</label><input type="number" class="lp-qte champ-vert" min="0" step="0.5" value="0"></div>
