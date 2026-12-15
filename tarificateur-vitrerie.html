@@ -409,8 +409,8 @@ function calculer() {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
     const taux = tauxHoraireTTC(l.prestation, dureeTot);
     const tarif = dureeFacturee * taux;
-    const tarifAff = Math.ceil(tarif);
-    const remiseLigne = Math.ceil((tarif + fraisUnitaire) * (state.remise / 100));
+    const tarifAff = arrondiSupTranche05(tarif);
+    const remiseLigne = Math.ceil((tarifAff + fraisUnitaire) * (state.remise / 100));
     l._tarif = tarif;
     l._tarifAff = tarifAff;
     l._remise = remiseLigne;
@@ -441,10 +441,10 @@ function calculer() {
       <td>${l.prestation}</td>
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
       <td style="text-align:right;">${taux.toFixed(2).replace(".", ",")} €/h</td>
-      <td style="text-align:right;">${eur.format(l._tarif)}</td>
+      <td style="text-align:right;">${eur.format(l._tarifAff)}</td>
       <td style="text-align:right;">${eur.format(l._frais)}</td>
       <td style="text-align:right;">- ${eur.format(l._remise)}</td>
-      <td style="text-align:right;">${eur.format(l._tarif + l._frais - l._remise)}</td>
+      <td style="text-align:right;">${eur.format(l._tarifAff + l._frais - l._remise)}</td>
     </tr>`;
   }).join("");
   el("tab-remise-pct").textContent = state.remise;
