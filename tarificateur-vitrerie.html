@@ -148,7 +148,7 @@
     <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
         <tr style="border-bottom:2px solid #0f4c81; text-align:left;">
-          <th>Prestation</th><th>Durée (h)</th><th style="text-align:right;">Tarif prestation</th>
+          <th>Prestation</th><th>Durée (h)</th><th style="text-align:right;">Taux horaire</th><th style="text-align:right;">Tarif prestation</th>
           <th style="text-align:right;">Frais déplacement</th><th style="text-align:right;">Remise (<span id="tab-remise-pct">0</span> %)</th><th style="text-align:right;">TOTAL TTC</th>
         </tr>
       </thead>
@@ -432,11 +432,13 @@ function calculer() {
   const nbLignes = state.lignes.length;
   el("tab-recap-body").innerHTML = state.lignes.map((l, i) => {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
-    const tarif = dureeFacturee * tauxHoraireTTC(l.prestation, dureeTot);
+    const taux = tauxHoraireTTC(l.prestation, dureeTot);
+    const tarif = dureeFacturee * taux;
     const derniere = i === nbLignes - 1;
     return `<tr style="border-bottom:1px solid #e5e7eb;${derniere ? " font-weight:700; border-top:2px solid #0f4c81;" : ""}">
       <td>${l.prestation}</td>
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
+      <td style="text-align:right;">${taux.toFixed(2).replace(".", ",")} €/h</td>
       <td style="text-align:right;">${eur.format(tarif)}</td>
       <td style="text-align:right;">${derniere ? eur.format(frais) : ""}</td>
       <td style="text-align:right;">${derniere ? "- " + eur.format(remiseAff) : ""}</td>
