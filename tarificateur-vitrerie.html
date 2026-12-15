@@ -405,18 +405,19 @@ function renderTarifs() {
 function calculer() {
   const dureeTot = dureeTotale();
   let prestations = 0;
+  let prestationsAff = 0;
   let prestationsSaisons = 0;
   let dureeFactureeTot = 0;
   for (const l of state.lignes) {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
     const taux = tauxHoraireTTC(l.prestation, dureeTot);
     prestations += dureeFacturee * taux;
+    prestationsAff += Math.ceil(dureeFacturee * taux);
     prestationsSaisons += dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
     dureeFactureeTot += dureeFacturee;
   }
   const frais = dureeTot > 6 ? TARIFS.fraisDeplacementLongue : TARIFS.fraisDeplacement;
   const remise = (prestations + frais) * (state.remise / 100);
-  const prestationsAff = Math.ceil(prestations);
   const remiseAff = Math.ceil(remise);
   const totalTTC = prestationsAff + frais - remiseAff;
 
@@ -435,7 +436,7 @@ function calculer() {
     const taux = tauxHoraireTTC(l.prestation, dureeTot);
     const tarif = dureeFacturee * taux;
     const derniere = i === nbLignes - 1;
-    const tarifTTC = derniere ? tarif + frais - remiseAff : tarif;
+    const tarifTTC = Math.ceil(tarif) + (derniere ? frais - remiseAff : 0);
     return `<tr style="border-bottom:1px solid #e5e7eb;${derniere ? " font-weight:700; border-top:2px solid #0f4c81;" : ""}">
       <td>${l.prestation}</td>
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
