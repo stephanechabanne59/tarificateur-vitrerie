@@ -154,14 +154,6 @@
       </thead>
       <tbody id="tab-recap-body"></tbody>
     </table>
-    <div class="totaux">
-      <div class="ligne"><span>Prestation (TTC)</span><span id="total-prestations">55,00 €</span></div>
-      <div class="ligne"><span>Frais de déplacement (forfait)</span><span id="total-deplacement">30,00 €</span></div>
-      <div class="ligne"><span>Remise commerciale (<span id="remise-affiche">0</span> %)</span><span id="total-remise">- 0,00 €</span></div>
-      <div class="ligne ttc"><span>Total TTC</span><span id="total-ttc">85,00 €</span></div>
-      <div class="ligne"><span>dont TVA (<span id="taux-tva-affiche">10</span> %)</span><span id="total-tva">5,00 €</span></div>
-      <div class="ligne"><span>Total HT (indicatif)</span><span id="total-ht">50,00 €</span></div>
-    </div>
     <div class="actions no-print" style="margin-top:14px;">
       <button class="btn" id="imprimer">Imprimer / Enregistrer en PDF</button>
     </div>
@@ -461,14 +453,6 @@ function calculer() {
 
   const tauxMoyen = dureeFactureeTot > 0 ? prestations / dureeFactureeTot : 0;
   el("taux-apercu").textContent = tauxMoyen.toFixed(2).replace(".", ",") + " €/h";
-  el("total-prestations").textContent = eur.format(prestationsAff);
-  el("total-deplacement").textContent = eur.format(frais);
-  el("remise-affiche").textContent = state.remise;
-  el("total-remise").textContent = "- " + eur.format(remiseAff);
-  el("total-ttc").textContent = eur.format(totalTTC);
-  el("taux-tva-affiche").textContent = tauxTVA;
-  el("total-tva").textContent = eur.format(tva);
-  el("total-ht").textContent = eur.format(ht);
 }
 
 el("ville").addEventListener("change", (e) => {
