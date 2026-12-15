@@ -86,7 +86,7 @@
     <p class="no-print"><strong>Date :</strong> <span id="print-date"></span> — <strong>Secteur :</strong> <span id="print-ville"></span> — <strong>Devis réalisé par :</strong> <span id="print-par"></span></p>
   </div>
   <h1 class="no-print">Tarificateur — Prestations de vitrerie</h1>
-  <p class="subtitle no-print">Nettoyage de vitres, de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
+  <p class="subtitle no-print">Nett. de vitres Intérieur + Extérieur, de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
 
   <div class="card">
     <h2>Devis</h2>
@@ -206,7 +206,9 @@
 <script>
 const TARIFS = {
   prestations: [
-    "Nettoyage de vitres",
+    "Nett. de vitres Intérieur + Extérieur",
+    "Nett. de vitres intérieur",
+    "Nett. de vitres extérieur",
     "Nettoyage de véranda",
     "Nettoyage de terrasse",
     "Nettoyage de persiennes"
@@ -219,12 +221,12 @@ const TARIFS = {
     "Dunkerque": 50
   },
   majoration: {
-    "Nettoyage de vitres": 0,
+    "Nett. de vitres Intérieur + Extérieur": 0,
     "Nettoyage de véranda": 10,
     "Nettoyage de terrasse": 15
   },
   tempsParUnite: {
-    "Nettoyage de vitres": 12,
+    "Nett. de vitres Intérieur + Extérieur": 12,
     "Nettoyage de véranda": 1.25,
     "Nettoyage de terrasse": 1.5
   },
@@ -238,7 +240,7 @@ const TARIFS = {
 
 const state = {
   ville: "Armentières",
-  lignes: [{ prestation: "Nettoyage de vitres", duree: 1.5, qte: 0 }],
+  lignes: [{ prestation: "Nett. de vitres Intérieur + Extérieur", duree: 1.5, qte: 0 }],
   remise: 0,
   realisePar: "Jessica"
 };
@@ -261,7 +263,7 @@ function tauxHoraireTTC(prestation, dureeTot, avecSaisons = true) {
 
 function tempsEstime(prestation, qte) {
   const tps = TARIFS.tempsParUnite[prestation];
-  if (prestation === "Nettoyage de vitres") {
+  if (prestation.startsWith("Nett. de vitres")) {
     return arrondiSupTranche05(qte * (tps !== undefined ? tps : 12) / 60);
   }
   const coef = prestation === "Nettoyage de persiennes" ? 0.75 : 1;
@@ -269,7 +271,7 @@ function tempsEstime(prestation, qte) {
 }
 
 function extraLigneHtml(prestation) {
-  if (prestation === "Nettoyage de vitres") {
+  if (prestation.startsWith("Nett. de vitres")) {
     return `<div class="lp-extra">
       <span class="aide-label">Aide à la décision</span>
       <div class="field"><label>Nombre de vitres</label><input type="number" class="lp-qte champ-vert" min="0" step="1" value="0"></div>
