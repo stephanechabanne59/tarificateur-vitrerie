@@ -454,7 +454,7 @@ function calculer() {
       <td style="text-align:right;">${eur.format(l._tarif)}</td>
       <td style="text-align:right;">${eur.format(l._frais)}</td>
       <td style="text-align:right;">- ${eur.format(l._remise)}</td>
-      <td style="text-align:right;">${derniere ? eur.format(totalTTC) : ""}</td>
+      <td style="text-align:right;">${eur.format(l._tarif + l._frais - l._remise)}</td>
     </tr>`;
   }).join("");
   el("tab-remise-pct").textContent = state.remise;
