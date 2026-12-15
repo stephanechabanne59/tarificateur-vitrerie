@@ -207,6 +207,8 @@
 const TARIFS = {
   prestations: [
     "Nett. de vitres Intérieur + Extérieur",
+    "Nett. de vitres intérieur",
+    "Nett. de vitres extérieur",
     "Nettoyage de véranda",
     "Nettoyage de terrasse",
     "Nettoyage de persiennes"
@@ -261,7 +263,7 @@ function tauxHoraireTTC(prestation, dureeTot, avecSaisons = true) {
 
 function tempsEstime(prestation, qte) {
   const tps = TARIFS.tempsParUnite[prestation];
-  if (prestation === "Nett. de vitres Intérieur + Extérieur") {
+  if (prestation.startsWith("Nett. de vitres")) {
     return arrondiSupTranche05(qte * (tps !== undefined ? tps : 12) / 60);
   }
   const coef = prestation === "Nettoyage de persiennes" ? 0.75 : 1;
@@ -269,7 +271,7 @@ function tempsEstime(prestation, qte) {
 }
 
 function extraLigneHtml(prestation) {
-  if (prestation === "Nett. de vitres Intérieur + Extérieur") {
+  if (prestation.startsWith("Nett. de vitres")) {
     return `<div class="lp-extra">
       <span class="aide-label">Aide à la décision</span>
       <div class="field"><label>Nombre de vitres</label><input type="number" class="lp-qte champ-vert" min="0" step="1" value="0"></div>
