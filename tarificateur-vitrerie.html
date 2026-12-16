@@ -135,10 +135,6 @@
         <label style="font-weight:400;"><input type="radio" name="formule-choix" id="formule-demande" checked> Prestation à la demande</label>
         <label style="font-weight:400;"><input type="radio" name="formule-choix" id="formule-saisons"> Formule 4 saisons</label>
       </div>
-      <div class="field" id="bloc-economie" style="min-width:220px; display:none;">
-        <label for="economie-affiche">Économie Formule 4 saisons</label>
-        <input type="text" id="economie-affiche" readonly value="0,00 €">
-      </div>
     </div>
   </div>
 
@@ -418,11 +414,6 @@ function calculer() {
     prestationsSaisons += dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
     dureeFactureeTot += dureeFacturee;
   });
-
-  const economie = Math.ceil(prestations) - Math.ceil(prestationsSaisons);
-  const demandeCochee = el("formule-demande").checked;
-  el("bloc-economie").style.display = demandeCochee ? "" : "none";
-  el("economie-affiche").value = eur.format(economie);
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
