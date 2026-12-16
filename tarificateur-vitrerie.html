@@ -123,9 +123,6 @@
 
   <div class="card">
     <h2>Offre commerciale</h2>
-    <div class="infos" style="margin-top:0; margin-bottom:12px;">
-      <span>Taux horaire TTC appliqué : <strong id="taux-apercu">55,00 €/h</strong></span>
-    </div>
     <div class="row">
       <div class="field" style="min-width:300px;">
         <label>Formule</label>
@@ -440,9 +437,9 @@ function calculer() {
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
       <td style="text-align:right;">${taux.toFixed(2).replace(".", ",")} €/h</td>
       <td style="text-align:right;"><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="0.5" value="${l.remise || 0}" style="width:60px;"> %</td>
-      <td style="text-align:right;">${eur.format(l._tarifAff)}</td>
+      <td style="text-align:right;">${eur.format(l._tarifAff - l._remise)}</td>
       <td style="text-align:right;">${eur.format(l._frais)}</td>
-      <td style="text-align:right;">${eur.format(l._tarifAff + l._frais - l._remise)}</td>
+      <td style="text-align:right;">${eur.format(l._tarifAff - l._remise + l._frais)}</td>
     </tr>`;
   }).join("");
   el("tab-recap-body").querySelectorAll(".lp-remise").forEach((inp) => {
@@ -461,7 +458,6 @@ function calculer() {
     <td style="text-align:right;">${tauxEffectif.toFixed(2).replace(".", ",")} €/h</td>
   </tr>`;
 
-  el("taux-apercu").textContent = tauxMoyen.toFixed(2).replace(".", ",") + " €/h";
 }
 
 el("ville").addEventListener("change", (e) => {
