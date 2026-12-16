@@ -91,7 +91,7 @@
   <p class="subtitle no-print">Nett. de vitres Intérieur + Extérieur, de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
 
   <div class="card">
-    <h2>Devis</h2>
+    <h2>CLIENT</h2>
     <div class="row">
       <div class="field" style="flex:2; min-width:320px;">
         <label for="client">Nom du client</label>
@@ -118,7 +118,7 @@
   </div>
 
   <div class="card">
-    <h2>Prestation réalisée</h2>
+    <h2>PRESTATION(S) REALISEE(S)</h2>
     <div id="lignes-prestations"></div>
     <button type="button" id="btn-ajout-ligne" class="no-print" style="margin-top:10px;">+ Ajouter une prestation</button>
   </div>
@@ -143,7 +143,7 @@
     <table class="tab-tarif" style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
         <tr style="border-bottom:2px solid #0f4c81;">
-          <th>Prestation</th><th>Durée (h)</th><th>Taux horaire</th><th>Remise (%)</th><th>Tarif prestation</th>
+          <th>Prestation</th><th>Durée (h)</th><th>Taux horaire de base</th><th>Remise (%)</th><th>Taux horaire remisé</th><th>Tarif prestation</th>
           <th>Frais déplacement</th><th>TOTAL TTC</th>
         </tr>
       </thead>
@@ -408,15 +408,19 @@ function calculer() {
     const taux = tauxHoraireTTC(l.prestation, Number(l.duree) || 0);
     const tarif = dureeFacturee * taux;
     const tarifAff = arrondiSupTranche05(tarif);
-    const remiseLigne = Math.ceil(tarifAff * ((Number(l.remise) || 0) / 100));
+    const remisePct = Number(l.remise) || 0;
+    const tauxRemise = taux * (1 - remisePct / 100);
+    const tarifRemise = dureeFacturee * tauxRemise;
+    l._taux = taux;
+    l._tauxRemise = tauxRemise;
+    l._tarifAff = arrondiSupTranche05(tarifRemise);
     l._tarif = tarif;
-    l._tarifAff = tarifAff;
-    l._remise = remiseLigne;
+    l._remise = arrondiSupTranche05(tarif) - l._tarifAff;
     l._frais = fraisUnitaire;
-    l._tarifTTC = tarifAff - remiseLigne + l._frais;
+    l._tarifTTC = l._tarifAff + l._frais;
     prestations += tarif;
     prestationsAff += tarifAff;
-    remiseAff += remiseLigne;
+    remiseAff += l._remise;
     totalTTC += l._tarifTTC;
     prestationsSaisons += dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
     dureeFactureeTot += dureeFacturee;
@@ -437,11 +441,12 @@ function calculer() {
     return `<tr style="border-bottom:1px solid #e5e7eb;">
       <td>${l.prestation}</td>
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
-      <td style="text-align:right;">${taux.toFixed(2).replace(".", ",")} €/h</td>
-      <td style="text-align:right;"><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="0.5" value="${l.remise || 0}" style="width:60px;"> %</td>
-      <td style="text-align:right;">${eur.format(l._tarifAff - l._remise)}</td>
-      <td style="text-align:right;">${eur.format(l._frais)}</td>
-      <td style="text-align:right;">${eur.format(l._tarifAff - l._remise + l._frais)}</td>
+      <td>${l._taux.toFixed(2).replace(".", ",")} €/h</td>
+      <td><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="0.5" value="${l.remise || 0}" style="width:60px;"> %</td>
+      <td>${l._tauxRemise.toFixed(2).replace(".", ",")} €/h</td>
+      <td>${eur.format(l._tarifAff)}</td>
+      <td>${eur.format(l._frais)}</td>
+      <td>${eur.format(l._tarifTTC)}</td>
     </tr>`;
   }).join("");
   el("tab-recap-body").querySelectorAll(".lp-remise").forEach((inp) => {
