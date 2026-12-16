@@ -72,6 +72,9 @@
   .lp-calc { margin-left: -10px; }
   .lp-suppr { color: #c00000; border: 1px solid #c00000; background: #fdecec; border-radius: 6px; font-size: 1.2rem; font-weight: 700; line-height: 1; padding: 4px 10px; cursor: pointer; }
   .lp-suppr:hover { background: #c00000; color: #fff; }
+  .lp-move { border: 1px solid #9ca3af; background: #fff; border-radius: 4px; cursor: pointer; font-size: 0.8rem; line-height: 1; padding: 2px 6px; margin: 1px; }
+  .lp-move:hover { background: #e5e7eb; }
+  .lp-remise:disabled { background-color: #d1d5db; color: #6b7280; }
   #btn-ajout-ligne { background: #1e8e3e; color: #fff; font-weight: 700; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
   #btn-ajout-ligne:hover { background: #166b2f; }
   @media print {
@@ -143,7 +146,7 @@
     <table class="tab-tarif" style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
         <tr style="border-bottom:2px solid #0f4c81;">
-          <th>Prestation</th><th>Remise (%)</th><th>Taux horaire remisé</th><th>Tarif prestation</th>
+          <th></th><th>Prestation</th><th>Remise (%)</th><th>Taux horaire remisé</th><th>Tarif prestation</th>
           <th>Frais déplacement</th><th>TOTAL TTC</th>
         </tr>
       </thead>
@@ -425,6 +428,7 @@ function calculer() {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
     const taux = arrondiSupTranche05(tauxHoraireTTC(l.prestation, Number(l.duree) || 0));
     return `<tr style="border-bottom:1px solid #e5e7eb;">
+      <td class="no-print"><button type="button" class="lp-move lp-monter" data-index="${i}" title="Monter">↑</button><button type="button" class="lp-move lp-descendre" data-index="${i}" title="Descendre">↓</button></td>
       <td>${l.prestation}</td>
       <td><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="1" value="${l.remise || 0}" style="width:60px;"${(el("formule-saisons").checked && l.prestation.startsWith("Nett. de vitres")) ? " disabled" : ""}> %</td>
       <td>${l._tauxRemise.toFixed(2).replace(".", ",")} €/h</td>
@@ -433,6 +437,18 @@ function calculer() {
       <td>${eur.format(l._tarifTTC)}</td>
     </tr>`;
   }).join("");
+  el("tab-recap-body").querySelectorAll(".lp-monter").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.index);
+      if (i > 0) { const t = state.lignes[i - 1]; state.lignes[i - 1] = state.lignes[i]; state.lignes[i] = t; calculer(); }
+    });
+  });
+  el("tab-recap-body").querySelectorAll(".lp-descendre").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.index);
+      if (i < state.lignes.length - 1) { const t = state.lignes[i + 1]; state.lignes[i + 1] = state.lignes[i]; state.lignes[i] = t; calculer(); }
+    });
+  });
   el("tab-recap-body").querySelectorAll(".lp-remise").forEach((inp) => {
     inp.addEventListener("change", (e) => {
       const l = state.lignes[Number(e.target.dataset.index)];
