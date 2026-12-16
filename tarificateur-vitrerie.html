@@ -132,10 +132,6 @@
         <label style="font-weight:400;"><input type="radio" name="formule-choix" id="formule-demande" checked> Prestation à la demande</label>
         <label style="font-weight:400;"><input type="radio" name="formule-choix" id="formule-saisons"> Formule 4 saisons</label>
       </div>
-      <div class="field" id="bloc-remise" style="min-width:220px; display:none;">
-        <label for="remise">Remise commerciale (%) — max 5 %</label>
-        <input type="number" id="remise" min="0" max="5" step="0.5" value="0">
-      </div>
       <div class="field" id="bloc-economie" style="min-width:220px; display:none;">
         <label for="economie-affiche">Économie Formule 4 saisons</label>
         <input type="text" id="economie-affiche" readonly value="0,00 €">
@@ -148,8 +144,8 @@
     <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
         <tr style="border-bottom:2px solid #0f4c81; text-align:left;">
-          <th>Prestation</th><th>Durée (h)</th><th style="text-align:right;">Taux horaire</th><th style="text-align:right;">Tarif prestation</th>
-          <th style="text-align:right;">Frais déplacement</th><th style="text-align:right;">Remise (<span id="tab-remise-pct">0</span> %)</th><th style="text-align:right;">TOTAL TTC</th>
+          <th>Prestation</th><th>Durée (h)</th><th style="text-align:right;">Taux horaire</th><th style="text-align:right;">Remise (%)</th><th style="text-align:right;">Tarif prestation</th>
+          <th style="text-align:right;">Frais déplacement</th><th style="text-align:right;">TOTAL TTC</th>
         </tr>
       </thead>
       <tbody id="tab-recap-body"></tbody>
@@ -248,8 +244,7 @@ const TARIFS = {
 
 const state = {
   ville: "Armentières",
-  lignes: [{ prestation: "Nett. de vitres Intérieur + Extérieur", duree: 1.5, qte: 0 }],
-  remise: 0,
+  lignes: [{ prestation: "Nett. de vitres Intérieur + Extérieur", duree: 1.5, qte: 0, remise: 0 }],
   realisePar: "Jessica"
 };
 
@@ -414,7 +409,7 @@ function calculer() {
     const taux = tauxHoraireTTC(l.prestation, Number(l.duree) || 0);
     const tarif = dureeFacturee * taux;
     const tarifAff = arrondiSupTranche05(tarif);
-    const remiseLigne = Math.ceil((tarifAff + fraisUnitaire) * (state.remise / 100));
+    const remiseLigne = Math.ceil(tarifAff * ((Number(l.remise) || 0) / 100));
     l._tarif = tarif;
     l._tarifAff = tarifAff;
     l._remise = remiseLigne;
@@ -444,13 +439,20 @@ function calculer() {
       <td>${l.prestation}</td>
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
       <td style="text-align:right;">${taux.toFixed(2).replace(".", ",")} €/h</td>
+      <td style="text-align:right;"><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="0.5" value="${l.remise || 0}" style="width:60px;"> %</td>
       <td style="text-align:right;">${eur.format(l._tarifAff)}</td>
       <td style="text-align:right;">${eur.format(l._frais)}</td>
-      <td style="text-align:right;">- ${eur.format(l._remise)}</td>
       <td style="text-align:right;">${eur.format(l._tarifAff + l._frais - l._remise)}</td>
     </tr>`;
   }).join("");
-  el("tab-remise-pct").textContent = state.remise;
+  el("tab-recap-body").querySelectorAll(".lp-remise").forEach((inp) => {
+    inp.addEventListener("change", (e) => {
+      const l = state.lignes[Number(e.target.dataset.index)];
+      l.remise = Math.min(TARIFS.remiseMax, Math.max(0, Number(e.target.value) || 0));
+      e.target.value = l.remise;
+      calculer();
+    });
+  });
   const tauxEffectif = dureeFactureeTot > 0 ? prestationsAff / dureeFactureeTot : 0;
   const tauxMoyen = dureeFactureeTot > 0 ? prestations / dureeFactureeTot : 0;
   el("tab-taux-body").innerHTML = `<tr style="border-bottom:1px solid #e5e7eb;">
@@ -480,7 +482,7 @@ el("temps-unite").addEventListener("input", (e) => {
 });
 
 el("btn-ajout-ligne").addEventListener("click", () => {
-  state.lignes.push({ prestation: TARIFS.prestations[0] || "", duree: 1.5, qte: 0 });
+  state.lignes.push({ prestation: TARIFS.prestations[0] || "", duree: 1.5, qte: 0, remise: 0 });
   renderLignes();
   calculer();
 });
@@ -521,29 +523,12 @@ el("taux-tva-entreprise").addEventListener("input", (e) => {
 el("type-entreprise").addEventListener("change", () => { syncPrint(); calculer(); });
 el("type-particulier").addEventListener("change", calculer);
 
-function majBlocRemise() {
-  const visible = el("formule-demande").checked;
-  el("bloc-remise").style.display = visible ? "" : "none";
-  if (!visible && state.remise !== 0) {
-    state.remise = 0;
-    el("remise").value = 0;
-  }
-}
-
 el("formule-demande").addEventListener("change", (e) => {
   if (e.target.checked) el("formule-saisons").checked = false;
-  majBlocRemise();
   calculer();
 });
 el("formule-saisons").addEventListener("change", (e) => {
   if (e.target.checked) el("formule-demande").checked = false;
-  majBlocRemise();
-  calculer();
-});
-
-el("remise").addEventListener("input", (e) => {
-  state.remise = Math.min(TARIFS.remiseMax, Math.max(0, Number(e.target.value) || 0));
-  e.target.value = state.remise;
   calculer();
 });
 
@@ -617,7 +602,6 @@ el("liste-par").value = TARIFS.realisesPar.join("\n");
 el("liste-villes").value = TARIFS.villes.join("\n");
 el("liste-prestations").value = TARIFS.prestations.join("\n");
 calculer();
-majBlocRemise();
 syncPrint();
 </script>
 </body>
