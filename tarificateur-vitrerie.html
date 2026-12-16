@@ -103,7 +103,7 @@
       </div>
       <div class="field" style="min-width:240px;">
         <label>Type de client</label>
-        <label style="font-weight:400;"><input type="checkbox" id="type-particulier" checked> Particulier</label>
+        <label style="font-weight:400;"><input type="checkbox" id="type-particulier"> Particulier</label>
         <label style="font-weight:400;"><input type="checkbox" id="type-entreprise"> Entreprise</label>
       </div>
       <div class="field">
@@ -246,9 +246,9 @@ const TARIFS = {
 };
 
 const state = {
-  ville: "Armentières",
+  ville: "",
   lignes: [{ prestation: "Nett. de vitres Intérieur + Extérieur", duree: 1.5, qte: 0, remise: 0 }],
-  realisePar: "Jessica"
+  realisePar: ""
 };
 
 const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
@@ -350,8 +350,6 @@ function renderVilles() {
     .map((v) => `<option value="${v}">${v}</option>`)
     .join("");
   select.value = state.ville;
-  if (!select.value) select.value = TARIFS.villes[0] || "";
-  state.ville = select.value;
 }
 
 function renderPrestations() {
@@ -363,8 +361,7 @@ function renderRealisePar() {
   select.innerHTML = TARIFS.realisesPar
     .map((n) => `<option value="${n}">${n}</option>`)
     .join("");
-  select.value = TARIFS.realisesPar.includes(state.realisePar) ? state.realisePar : (TARIFS.realisesPar[0] || "");
-  state.realisePar = select.value;
+  select.value = state.realisePar;
 }
 
 function renderTarifs() {
