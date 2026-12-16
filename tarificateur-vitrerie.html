@@ -64,10 +64,16 @@
   .print-only { display: none; }
   .aide-label { font-size: 0.75rem; font-weight: 600; color: #2f7d4f; align-self: flex-end; padding-bottom: 9px; white-space: nowrap; }
   .champ-vert { background-color: #d9f2e3; border-color: #57a773; }
+  table.tab-tarif th, table.tab-tarif td { text-align: center !important; }
+  table.tab-tarif input { text-align: center; }
   .ligne-prestation { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; padding: 12px 14px; margin-bottom: 10px; background: #eef5fb; border: 1px solid #c9ddee; border-radius: 10px; }
   .lp-extra { display: flex; gap: 16px; align-items: flex-end; }
   .lp-temps { width: 80px; }
   .lp-calc { margin-left: -10px; }
+  .lp-suppr { color: #c00000; border: 1px solid #c00000; background: #fdecec; border-radius: 6px; font-size: 1.2rem; font-weight: 700; line-height: 1; padding: 4px 10px; cursor: pointer; }
+  .lp-suppr:hover { background: #c00000; color: #fff; }
+  #btn-ajout-ligne { background: #1e8e3e; color: #fff; font-weight: 700; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  #btn-ajout-ligne:hover { background: #166b2f; }
   @media print {
     body { background: #fff; padding: 0; }
     .no-print { display: none !important; }
@@ -89,7 +95,7 @@
   <p class="subtitle no-print">Nett. de vitres Intérieur + Extérieur, de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
 
   <div class="card">
-    <h2>Devis</h2>
+    <h2>CLIENT</h2>
     <div class="row">
       <div class="field" style="flex:2; min-width:320px;">
         <label for="client">Nom du client</label>
@@ -115,17 +121,14 @@
     </div>
   </div>
 
-  <div class="card">
-    <h2>Prestation réalisée</h2>
+  <div class="card" id="card-prestations" style="display:none;">
+    <h2>PRESTATION(S) REALISEE(S)</h2>
     <div id="lignes-prestations"></div>
     <button type="button" id="btn-ajout-ligne" class="no-print" style="margin-top:10px;">+ Ajouter une prestation</button>
   </div>
 
   <div class="card">
     <h2>Offre commerciale</h2>
-    <div class="infos" style="margin-top:0; margin-bottom:12px;">
-      <span>Taux horaire TTC appliqué : <strong id="taux-apercu">55,00 €/h</strong></span>
-    </div>
     <div class="row">
       <div class="field" style="min-width:300px;">
         <label>Formule</label>
@@ -141,19 +144,19 @@
 
   <div class="card">
     <h2>Tarification</h2>
-    <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
+    <table class="tab-tarif" style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
-        <tr style="border-bottom:2px solid #0f4c81; text-align:left;">
-          <th>Prestation</th><th>Durée (h)</th><th style="text-align:right;">Taux horaire</th><th style="text-align:right;">Remise (%)</th><th style="text-align:right;">Tarif prestation</th>
-          <th style="text-align:right;">Frais déplacement</th><th style="text-align:right;">TOTAL TTC</th>
+        <tr style="border-bottom:2px solid #0f4c81;">
+          <th>Prestation</th><th>Durée (h)</th><th>Taux horaire de base</th><th>Remise (%)</th><th>Taux horaire remisé</th><th>Tarif prestation</th>
+          <th>Frais déplacement</th><th>TOTAL TTC</th>
         </tr>
       </thead>
       <tbody id="tab-recap-body"></tbody>
     </table>
-    <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
+    <table class="tab-tarif" style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
-        <tr style="border-bottom:2px solid #0f4c81; text-align:left;">
-          <th>Volume d'heures facturées</th><th style="text-align:right;">Taux horaire appliqué</th><th style="text-align:right;">Taux effectif facturé</th>
+        <tr style="border-bottom:2px solid #0f4c81;">
+          <th>Volume d'heures facturées</th><th>Taux horaire appliqué</th><th>Taux effectif facturé</th>
         </tr>
       </thead>
       <tbody id="tab-taux-body"></tbody>
@@ -409,15 +412,19 @@ function calculer() {
     const taux = tauxHoraireTTC(l.prestation, Number(l.duree) || 0);
     const tarif = dureeFacturee * taux;
     const tarifAff = arrondiSupTranche05(tarif);
-    const remiseLigne = Math.ceil(tarifAff * ((Number(l.remise) || 0) / 100));
+    const remisePct = Number(l.remise) || 0;
+    const tauxRemise = taux * (1 - remisePct / 100);
+    const tarifRemise = dureeFacturee * tauxRemise;
+    l._taux = taux;
+    l._tauxRemise = tauxRemise;
+    l._tarifAff = arrondiSupTranche05(tarifRemise);
     l._tarif = tarif;
-    l._tarifAff = tarifAff;
-    l._remise = remiseLigne;
+    l._remise = arrondiSupTranche05(tarif) - l._tarifAff;
     l._frais = fraisUnitaire;
-    l._tarifTTC = tarifAff - remiseLigne + l._frais;
+    l._tarifTTC = l._tarifAff + l._frais;
     prestations += tarif;
     prestationsAff += tarifAff;
-    remiseAff += remiseLigne;
+    remiseAff += l._remise;
     totalTTC += l._tarifTTC;
     prestationsSaisons += dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
     dureeFactureeTot += dureeFacturee;
@@ -438,11 +445,12 @@ function calculer() {
     return `<tr style="border-bottom:1px solid #e5e7eb;">
       <td>${l.prestation}</td>
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
-      <td style="text-align:right;">${taux.toFixed(2).replace(".", ",")} €/h</td>
-      <td style="text-align:right;"><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="0.5" value="${l.remise || 0}" style="width:60px;"> %</td>
-      <td style="text-align:right;">${eur.format(l._tarifAff)}</td>
-      <td style="text-align:right;">${eur.format(l._frais)}</td>
-      <td style="text-align:right;">${eur.format(l._tarifAff + l._frais - l._remise)}</td>
+      <td>${l._taux.toFixed(2).replace(".", ",")} €/h</td>
+      <td><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="0.5" value="${l.remise || 0}" style="width:60px;"> %</td>
+      <td>${l._tauxRemise.toFixed(2).replace(".", ",")} €/h</td>
+      <td>${eur.format(l._tarifAff)}</td>
+      <td>${eur.format(l._frais)}</td>
+      <td>${eur.format(l._tarifTTC)}</td>
     </tr>`;
   }).join("");
   el("tab-recap-body").querySelectorAll(".lp-remise").forEach((inp) => {
@@ -461,7 +469,6 @@ function calculer() {
     <td style="text-align:right;">${tauxEffectif.toFixed(2).replace(".", ",")} €/h</td>
   </tr>`;
 
-  el("taux-apercu").textContent = tauxMoyen.toFixed(2).replace(".", ",") + " €/h";
 }
 
 el("ville").addEventListener("change", (e) => {
@@ -550,7 +557,16 @@ function syncPrint() {
   el("print-par").textContent = el("realise-par").value || "—";
 }
 
-el("client").addEventListener("input", syncPrint);
+el("client").addEventListener("input", () => { syncPrint(); majPrestations(); });
+
+function majPrestations() {
+  const complet = el("client").value.trim() !== ""
+    && (el("type-particulier").checked || el("type-entreprise").checked)
+    && el("date").value.trim() !== ""
+    && el("ville").value !== ""
+    && el("realise-par").value !== "";
+  el("card-prestations").style.display = complet ? "" : "none";
+}
 el("type-particulier").addEventListener("change", (e) => {
   if (e.target.checked) el("type-entreprise").checked = false;
   syncPrint();
@@ -602,6 +618,7 @@ el("liste-par").value = TARIFS.realisesPar.join("\n");
 el("liste-villes").value = TARIFS.villes.join("\n");
 el("liste-prestations").value = TARIFS.prestations.join("\n");
 calculer();
+majPrestations();
 syncPrint();
 </script>
 </body>
