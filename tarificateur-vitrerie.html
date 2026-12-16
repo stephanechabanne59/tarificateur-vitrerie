@@ -138,12 +138,12 @@
   </div>
 
   <div class="card" id="card-prestations" style="display:none;">
-    <h2>PRESTATION(S) REALISEE(S)</h2>
+    <h2>PRESTATION(S) DEMANDEE(S)</h2>
     <div id="lignes-prestations"></div>
     <button type="button" id="btn-ajout-ligne" class="no-print" style="margin-top:10px;">+ Ajouter une prestation</button>
   </div>
 
-  <div class="card">
+  <div class="card" id="card-offre" style="display:none;">
     <h2>OFFRE COMMERCIALE</h2>
     <div class="row">
       <div class="field" style="min-width:300px;">
@@ -339,6 +339,7 @@ function renderLignes() {
       state.lignes.splice(i, 1);
       renderLignes();
       calculer();
+      majPrestations();
     });
   });
 }
@@ -498,6 +499,7 @@ el("btn-ajout-ligne").addEventListener("click", () => {
   state.lignes.push({ prestation: TARIFS.prestations[0] || "", duree: 1.5, qte: 0, remise: 0 });
   renderLignes();
   calculer();
+  majPrestations();
 });
 
 el("taux-villes").addEventListener("input", (e) => {
@@ -580,6 +582,7 @@ function majPrestations() {
     && el("ville").value !== ""
     && el("realise-par").value !== "";
   el("card-prestations").style.display = complet ? "" : "none";
+  el("card-offre").style.display = complet && state.lignes.length > 0 ? "" : "none";
 }
 el("type-particulier").addEventListener("change", (e) => {
   if (e.target.checked) el("type-entreprise").checked = false;
