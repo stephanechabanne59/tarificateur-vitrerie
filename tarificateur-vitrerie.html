@@ -435,7 +435,7 @@ function calculer() {
       <td>${l.prestation}</td>
       <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
       <td>${l._taux.toFixed(2).replace(".", ",")} €/h</td>
-      <td><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="0.5" value="${l.remise || 0}" style="width:60px;"> %</td>
+      <td><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="1" value="${l.remise || 0}" style="width:60px;"> %</td>
       <td>${l._tauxRemise.toFixed(2).replace(".", ",")} €/h</td>
       <td>${eur.format(l._tarifAff)}</td>
       <td>${eur.format(l._frais)}</td>
