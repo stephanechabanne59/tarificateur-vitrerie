@@ -79,6 +79,18 @@
   #btn-ajout-ligne { background: #1e8e3e; color: #fff; font-weight: 700; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
   #btn-ajout-ligne:hover { background: #166b2f; }
   @media print {
+    body { background: #fff; }
+    .container { max-width: 100%; }
+    .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    input, select { border: none; background: #fff; width: auto; max-width: 100%; padding: 2px 0; }
+    .field { min-width: 0 !important; }
+    .row { flex-wrap: wrap; }
+    .bloc-global input { width: auto; }
+    table { font-size: 0.75rem; }
+    th, td { padding: 2px 4px; white-space: normal; }
+    .ligne-prestation { page-break-inside: avoid; }
+  }
+  @media print {
     body { background: #fff; padding: 0; }
     .no-print { display: none !important; }
     .print-only { display: block; margin-bottom: 16px; }
@@ -144,7 +156,7 @@
     <table class="tab-tarif" style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
         <tr style="border-bottom:2px solid #0f4c81;">
-          <th></th><th>Prestation</th><th>Remise (%)</th><th>Taux horaire remisé</th><th>Tarif prestation</th>
+          <th></th><th>Prestation</th><th>Nombre d'heures</th><th>Remise (%)</th><th>Tarif prestation</th>
           <th>Frais déplacement</th><th style="font-weight:700;">TOTAL TTC</th>
         </tr>
       </thead>
@@ -430,8 +442,8 @@ function calculer() {
     return `<tr style="border-bottom:1px solid #e5e7eb;">
       <td class="no-print"><button type="button" class="lp-move lp-monter" data-index="${i}" title="Monter">↑</button><button type="button" class="lp-move lp-descendre" data-index="${i}" title="Descendre">↓</button></td>
       <td>${l.prestation}</td>
+      <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
       <td><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="1" value="${l.remise || 0}" style="width:60px;"${(el("formule-saisons").checked && l.prestation.startsWith("Nett. de vitres")) ? " disabled" : ""}> %</td>
-      <td>${l._tauxRemise.toFixed(2).replace(".", ",")} €/h</td>
       <td>${eur.format(l._tarifAff)}</td>
       <td>${eur.format(l._frais)}</td>
       <td style="font-weight:700;">${eur.format(l._tarifTTC)}</td>
