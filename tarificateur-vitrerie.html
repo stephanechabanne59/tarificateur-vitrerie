@@ -456,6 +456,7 @@ function calculer() {
 el("ville").addEventListener("change", (e) => {
   state.ville = e.target.value;
   calculer();
+  majPrestations();
 });
 
 function arrondiSupTranche05(valeur) {
@@ -509,8 +510,8 @@ el("taux-tva-entreprise").addEventListener("input", (e) => {
   calculer();
 });
 
-el("type-entreprise").addEventListener("change", () => { syncPrint(); calculer(); });
-el("type-particulier").addEventListener("change", calculer);
+el("type-entreprise").addEventListener("change", () => { syncPrint(); calculer(); majPrestations(); });
+el("type-particulier").addEventListener("change", () => { calculer(); majPrestations(); });
 
 el("formule-demande").addEventListener("change", (e) => {
   if (e.target.checked) el("formule-saisons").checked = false;
@@ -559,10 +560,11 @@ el("type-entreprise").addEventListener("change", (e) => {
   syncPrint();
   calculer();
 });
-el("date").addEventListener("input", syncPrint);
+el("date").addEventListener("input", () => { syncPrint(); majPrestations(); });
 el("realise-par").addEventListener("change", (e) => {
   state.realisePar = e.target.value;
   syncPrint();
+  majPrestations();
 });
 
 el("liste-par").addEventListener("input", (e) => {
@@ -587,7 +589,7 @@ el("liste-prestations").addEventListener("input", (e) => {
   renderTarifs();
   calculer();
 });
-el("ville").addEventListener("change", () => { syncPrint(); });
+el("ville").addEventListener("change", () => { syncPrint(); majPrestations(); });
 
 el("imprimer").addEventListener("click", () => { syncPrint(); window.print(); });
 
