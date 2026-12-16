@@ -405,7 +405,7 @@ function calculer() {
     const tauxSansDoubleRemise = (saisonsCochee && remisePct > 0)
       ? arrondiSupTranche05(tauxHoraireTTC(l.prestation, Number(l.duree) || 0, false))
       : taux;
-    const tauxRemise = tauxSansDoubleRemise * (1 - remisePct / 100);
+    const tauxRemise = arrondiSupTranche025(tauxSansDoubleRemise * (1 - remisePct / 100));
     const tarifRemise = dureeFacturee * tauxRemise;
     l._taux = taux;
     l._tauxRemise = tauxRemise;
@@ -469,6 +469,10 @@ el("ville").addEventListener("change", (e) => {
 
 function arrondiSupTranche05(valeur) {
   return Math.ceil(valeur * 2) / 2;
+}
+
+function arrondiSupTranche025(valeur) {
+  return Math.ceil(valeur * 4) / 4;
 }
 
 el("temps-unite").addEventListener("input", (e) => {
