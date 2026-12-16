@@ -397,7 +397,11 @@ function calculer() {
     const tarif = dureeFacturee * taux;
     const tarifAff = arrondiSupTranche05(tarif);
     const remisePct = Number(l.remise) || 0;
-    const tauxRemise = taux * (1 - remisePct / 100);
+    const saisonsCochee = el("formule-saisons").checked;
+    const tauxSansDoubleRemise = (saisonsCochee && remisePct > 0)
+      ? arrondiSupTranche05(tauxHoraireTTC(l.prestation, Number(l.duree) || 0, false))
+      : taux;
+    const tauxRemise = tauxSansDoubleRemise * (1 - remisePct / 100);
     const tarifRemise = dureeFacturee * tauxRemise;
     l._taux = taux;
     l._tauxRemise = tauxRemise;
