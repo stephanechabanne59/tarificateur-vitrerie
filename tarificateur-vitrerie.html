@@ -153,14 +153,6 @@
       </thead>
       <tbody id="tab-recap-body"></tbody>
     </table>
-    <table class="tab-tarif" style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
-      <thead>
-        <tr style="border-bottom:2px solid #0f4c81;">
-          <th>Volume d'heures facturées</th><th>Taux horaire appliqué</th><th>Taux effectif facturé</th>
-        </tr>
-      </thead>
-      <tbody id="tab-taux-body"></tbody>
-    </table>
     <div class="actions no-print" style="margin-top:14px;">
       <button class="btn" id="imprimer">Imprimer / Enregistrer en PDF</button>
     </div>
@@ -459,12 +451,6 @@ function calculer() {
     });
   });
   const tauxEffectif = dureeFactureeTot > 0 ? prestationsAff / dureeFactureeTot : 0;
-  const tauxMoyen = dureeFactureeTot > 0 ? prestations / dureeFactureeTot : 0;
-  el("tab-taux-body").innerHTML = `<tr style="border-bottom:1px solid #e5e7eb;">
-    <td>${dureeFactureeTot.toFixed(2).replace(".", ",")} h</td>
-    <td style="text-align:right;">${tauxMoyen.toFixed(2).replace(".", ",")} €/h</td>
-    <td style="text-align:right;">${tauxEffectif.toFixed(2).replace(".", ",")} €/h</td>
-  </tr>`;
 
 }
 
