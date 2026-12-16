@@ -501,7 +501,10 @@ el("type-entreprise").addEventListener("change", () => { syncPrint(); calculer()
 el("type-particulier").addEventListener("change", () => { calculer(); majPrestations(); });
 
 el("formule-demande").addEventListener("change", (e) => {
-  if (e.target.checked) el("formule-saisons").checked = false;
+  if (e.target.checked) {
+    el("formule-saisons").checked = false;
+    state.lignes.forEach((l) => { l.remise = 0; });
+  }
   calculer();
 });
 el("formule-saisons").addEventListener("change", (e) => {
