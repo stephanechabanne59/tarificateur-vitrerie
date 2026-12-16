@@ -422,7 +422,7 @@ function calculer() {
     const taux = arrondiSupTranche05(tauxHoraireTTC(l.prestation, Number(l.duree) || 0));
     return `<tr style="border-bottom:1px solid #e5e7eb;">
       <td>${l.prestation}</td>
-      <td><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="1" value="${l.remise || 0}" style="width:60px;"> %</td>
+      <td><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="1" value="${l.remise || 0}" style="width:60px;"${(el("formule-saisons").checked && l.prestation.startsWith("Nett. de vitres")) ? " disabled" : ""}> %</td>
       <td>${l._tauxRemise.toFixed(2).replace(".", ",")} €/h</td>
       <td>${eur.format(l._tarifAff)}</td>
       <td>${eur.format(l._frais)}</td>
