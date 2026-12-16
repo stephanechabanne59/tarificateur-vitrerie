@@ -390,7 +390,6 @@ function calculer() {
   let prestationsAff = 0;
   let remiseAff = 0;
   let totalTTC = 0;
-  let prestationsSaisons = 0;
   let dureeFactureeTot = 0;
   state.lignes.forEach((l, i) => {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
@@ -411,7 +410,6 @@ function calculer() {
     prestationsAff += tarifAff;
     remiseAff += l._remise;
     totalTTC += l._tarifTTC;
-    prestationsSaisons += dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
     dureeFactureeTot += dureeFacturee;
   });
 
