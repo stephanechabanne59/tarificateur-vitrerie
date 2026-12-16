@@ -135,10 +135,6 @@
         <label style="font-weight:400;"><input type="radio" name="formule-choix" id="formule-demande" checked> Prestation à la demande</label>
         <label style="font-weight:400;"><input type="radio" name="formule-choix" id="formule-saisons"> Formule 4 saisons</label>
       </div>
-      <div class="field" id="bloc-economie" style="min-width:220px; display:none;">
-        <label for="economie-affiche">Économie Formule 4 saisons</label>
-        <input type="text" id="economie-affiche" readonly value="0,00 €">
-      </div>
     </div>
   </div>
 
@@ -147,7 +143,7 @@
     <table class="tab-tarif" style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
         <tr style="border-bottom:2px solid #0f4c81;">
-          <th>Prestation</th><th>Durée (h)</th><th>Taux horaire de base</th><th>Remise (%)</th><th>Taux horaire remisé</th><th>Tarif prestation</th>
+          <th>Prestation</th><th>Remise (%)</th><th>Taux horaire remisé</th><th>Tarif prestation</th>
           <th>Frais déplacement</th><th>TOTAL TTC</th>
         </tr>
       </thead>
@@ -394,7 +390,6 @@ function calculer() {
   let prestationsAff = 0;
   let remiseAff = 0;
   let totalTTC = 0;
-  let prestationsSaisons = 0;
   let dureeFactureeTot = 0;
   state.lignes.forEach((l, i) => {
     const dureeFacturee = Math.max(Number(l.duree) || 0, TARIFS.dureeMinimum);
@@ -415,14 +410,8 @@ function calculer() {
     prestationsAff += tarifAff;
     remiseAff += l._remise;
     totalTTC += l._tarifTTC;
-    prestationsSaisons += dureeFacturee * taux * (1 - TARIFS.reductionSaisons / 100);
     dureeFactureeTot += dureeFacturee;
   });
-
-  const economie = Math.ceil(prestations) - Math.ceil(prestationsSaisons);
-  const demandeCochee = el("formule-demande").checked;
-  el("bloc-economie").style.display = demandeCochee ? "" : "none";
-  el("economie-affiche").value = eur.format(economie);
 
   const tauxTVA = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
   const ht = totalTTC / (1 + tauxTVA / 100);
@@ -433,8 +422,6 @@ function calculer() {
     const taux = arrondiSupTranche05(tauxHoraireTTC(l.prestation, Number(l.duree) || 0));
     return `<tr style="border-bottom:1px solid #e5e7eb;">
       <td>${l.prestation}</td>
-      <td>${dureeFacturee.toFixed(2).replace(".", ",")}</td>
-      <td>${l._taux.toFixed(2).replace(".", ",")} €/h</td>
       <td><input type="number" class="lp-remise no-print" data-index="${i}" min="0" max="${TARIFS.remiseMax}" step="1" value="${l.remise || 0}" style="width:60px;"> %</td>
       <td>${l._tauxRemise.toFixed(2).replace(".", ",")} €/h</td>
       <td>${eur.format(l._tarifAff)}</td>
