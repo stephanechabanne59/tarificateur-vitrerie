@@ -505,7 +505,12 @@ el("formule-demande").addEventListener("change", (e) => {
   calculer();
 });
 el("formule-saisons").addEventListener("change", (e) => {
-  if (e.target.checked) el("formule-demande").checked = false;
+  if (e.target.checked) {
+    el("formule-demande").checked = false;
+    state.lignes.forEach((l) => {
+      if (l.prestation.startsWith("Nett. de vitres")) l.remise = TARIFS.reductionSaisons;
+    });
+  }
   calculer();
 });
 
