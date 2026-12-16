@@ -138,12 +138,12 @@
   </div>
 
   <div class="card" id="card-prestations" style="display:none;">
-    <h2>PRESTATION(S) REALISEE(S)</h2>
+    <h2>PRESTATION(S) DEMANDEE(S)</h2>
     <div id="lignes-prestations"></div>
     <button type="button" id="btn-ajout-ligne" class="no-print" style="margin-top:10px;">+ Ajouter une prestation</button>
   </div>
 
-  <div class="card">
+  <div class="card" id="card-offre" style="display:none;">
     <h2>OFFRE COMMERCIALE</h2>
     <div class="row">
       <div class="field" style="min-width:300px;">
@@ -219,7 +219,8 @@ const TARIFS = {
     "Nett. de vitres extérieur",
     "Nettoyage de véranda",
     "Nettoyage de terrasse",
-    "Nettoyage de persiennes"
+    "Nettoyage de persiennes",
+    "Nettoyage de gouttières"
   ],
   villes: ["Armentières", "Hazebrouck", "Dunkerque"],
   realisesPar: ["Jessica", "Morgane", "Pierre", "Stéphane", "Véronique"],
@@ -231,7 +232,8 @@ const TARIFS = {
   majoration: {
     "Nett. de vitres Intérieur + Extérieur": 0,
     "Nettoyage de véranda": 10,
-    "Nettoyage de terrasse": 15
+    "Nettoyage de terrasse": 15,
+    "Nettoyage de gouttières": 15
   },
   tempsParUnite: {
     "Nett. de vitres Intérieur + Extérieur": 12,
@@ -339,6 +341,7 @@ function renderLignes() {
       state.lignes.splice(i, 1);
       renderLignes();
       calculer();
+      majPrestations();
     });
   });
 }
@@ -498,6 +501,7 @@ el("btn-ajout-ligne").addEventListener("click", () => {
   state.lignes.push({ prestation: TARIFS.prestations[0] || "", duree: 1.5, qte: 0, remise: 0 });
   renderLignes();
   calculer();
+  majPrestations();
 });
 
 el("taux-villes").addEventListener("input", (e) => {
@@ -571,7 +575,11 @@ function syncPrint() {
   el("print-par").textContent = el("realise-par").value || "—";
 }
 
-el("client").addEventListener("input", () => { syncPrint(); majPrestations(); });
+el("client").addEventListener("input", (e) => {
+  e.target.value = e.target.value.toUpperCase();
+  syncPrint();
+  majPrestations();
+});
 
 function majPrestations() {
   const complet = el("client").value.trim() !== ""
@@ -580,6 +588,7 @@ function majPrestations() {
     && el("ville").value !== ""
     && el("realise-par").value !== "";
   el("card-prestations").style.display = complet ? "" : "none";
+  el("card-offre").style.display = complet && state.lignes.length > 0 ? "" : "none";
 }
 el("type-particulier").addEventListener("change", (e) => {
   if (e.target.checked) el("type-entreprise").checked = false;
