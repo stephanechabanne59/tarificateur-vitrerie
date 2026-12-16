@@ -253,8 +253,9 @@ function tauxHoraireTTC(prestation, dureeTot, avecSaisons = true) {
   const base = TARIFS.tauxHoraire[state.ville] || 0;
   const maj = TARIFS.majoration[prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
-  const remiseSaisons = (avecSaisons && el("formule-saisons").checked) ? (1 - TARIFS.reductionSaisons / 100) : 1;
-  const remiseDuree = dureeTot > 6 ? 0.95 : (dureeTot > 3 ? 0.975 : 1);
+  const saisonsCochee = avecSaisons && el("formule-saisons").checked;
+  const remiseSaisons = saisonsCochee ? (1 - TARIFS.reductionSaisons / 100) : 1;
+  const remiseDuree = el("formule-saisons").checked ? 1 : (dureeTot > 6 ? 0.95 : (dureeTot > 3 ? 0.975 : 1));
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
 }
 
