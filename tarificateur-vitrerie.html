@@ -65,6 +65,7 @@
   .aide-label { font-size: 0.75rem; font-weight: 600; color: #2f7d4f; align-self: flex-end; padding-bottom: 9px; white-space: nowrap; }
   .champ-vert { background-color: #d9f2e3; border-color: #57a773; }
   table.tab-tarif th, table.tab-tarif td { text-align: center !important; }
+  table.tab-tarif td:nth-child(2) { text-align: left !important; }
   table.tab-tarif input { text-align: center; }
   .ligne-prestation { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; padding: 12px 14px; margin-bottom: 10px; background: #eef5fb; border: 1px solid #c9ddee; border-radius: 10px; }
   .lp-extra { display: flex; gap: 16px; align-items: flex-end; }
@@ -131,7 +132,7 @@
   </div>
 
   <div class="card">
-    <h2>Offre commerciale</h2>
+    <h2>OFFRE COMMERCIALE</h2>
     <div class="row">
       <div class="field" style="min-width:300px;">
         <label>Formule</label>
@@ -139,15 +140,12 @@
         <label style="font-weight:400;"><input type="radio" name="formule-choix" id="formule-saisons"> Formule 4 saisons</label>
       </div>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>Tarification</h2>
+    <h3 style="margin-top:18px;">Tarification</h3>
     <table class="tab-tarif" style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
       <thead>
         <tr style="border-bottom:2px solid #0f4c81;">
           <th></th><th>Prestation</th><th>Remise (%)</th><th>Taux horaire remisé</th><th>Tarif prestation</th>
-          <th>Frais déplacement</th><th>TOTAL TTC</th>
+          <th>Frais déplacement</th><th style="font-weight:700;">TOTAL TTC</th>
         </tr>
       </thead>
       <tbody id="tab-recap-body"></tbody>
@@ -254,7 +252,8 @@ function tauxHoraireTTC(prestation, dureeTot, avecSaisons = true) {
   const maj = TARIFS.majoration[prestation] || 0;
   const bonusEntreprise = el("type-entreprise").checked ? 1.05 : 1;
   const saisonsCochee = avecSaisons && el("formule-saisons").checked;
-  const remiseSaisons = saisonsCochee ? (1 - TARIFS.reductionSaisons / 100) : 1;
+  const isVitres = prestation.startsWith("Nett. de vitres");
+  const remiseSaisons = (saisonsCochee && isVitres) ? (1 - TARIFS.reductionSaisons / 100) : 1;
   const remiseDuree = el("formule-saisons").checked ? 1 : (dureeTot > 6 ? 0.95 : (dureeTot > 3 ? 0.975 : 1));
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
 }
@@ -405,7 +404,7 @@ function calculer() {
     const tauxSansDoubleRemise = (saisonsCochee && remisePct > 0)
       ? arrondiSupTranche05(tauxHoraireTTC(l.prestation, Number(l.duree) || 0, false))
       : taux;
-    const tauxRemise = tauxSansDoubleRemise * (1 - remisePct / 100);
+    const tauxRemise = arrondiSupTranche025(tauxSansDoubleRemise * (1 - remisePct / 100));
     const tarifRemise = dureeFacturee * tauxRemise;
     l._taux = taux;
     l._tauxRemise = tauxRemise;
@@ -435,7 +434,7 @@ function calculer() {
       <td>${l._tauxRemise.toFixed(2).replace(".", ",")} €/h</td>
       <td>${eur.format(l._tarifAff)}</td>
       <td>${eur.format(l._frais)}</td>
-      <td>${eur.format(l._tarifTTC)}</td>
+      <td style="font-weight:700;">${eur.format(l._tarifTTC)}</td>
     </tr>`;
   }).join("");
   el("tab-recap-body").querySelectorAll(".lp-monter").forEach((btn) => {
@@ -469,6 +468,10 @@ el("ville").addEventListener("change", (e) => {
 
 function arrondiSupTranche05(valeur) {
   return Math.ceil(valeur * 2) / 2;
+}
+
+function arrondiSupTranche025(valeur) {
+  return Math.ceil(valeur * 4) / 4;
 }
 
 el("temps-unite").addEventListener("input", (e) => {
