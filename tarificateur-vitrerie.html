@@ -573,7 +573,11 @@ function syncPrint() {
   el("print-par").textContent = el("realise-par").value || "—";
 }
 
-el("client").addEventListener("input", () => { syncPrint(); majPrestations(); });
+el("client").addEventListener("input", (e) => {
+  e.target.value = e.target.value.toUpperCase();
+  syncPrint();
+  majPrestations();
+});
 
 function majPrestations() {
   const complet = el("client").value.trim() !== ""
