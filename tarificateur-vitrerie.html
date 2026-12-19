@@ -210,6 +210,10 @@
             <label for="logo-url">Logo (URL ou fichier, ex. logo.png)</label>
             <input type="text" id="logo-url" placeholder="logo.png" style="width:100%;">
           </div>
+          <div>
+            <label for="fond-url">Fond de page (URL image ou couleur CSS, ex. fond.jpg / #f0f4f8)</label>
+            <input type="text" id="fond-url" placeholder="laisser vide = fond par défaut" style="width:100%;">
+          </div>
         </div>
       </div>
       <div class="cadre">
@@ -525,6 +529,13 @@ function renderTarifs() {
     const img = el("logo");
     const url = e.target.value.trim();
     if (url) { img.src = url; img.style.display = "block"; } else { img.style.display = "none"; }
+  });
+  el("fond-url").addEventListener("input", (e) => {
+    const v = e.target.value.trim();
+    document.body.style.background = v || "#f0f4f8";
+    if (v && (v.endsWith(".png") || v.endsWith(".jpg") || v.endsWith(".jpeg") || v.endsWith(".gif") || v.endsWith(".webp") || v.startsWith("http"))) {
+      document.body.style.background = `url("${v}") center / cover fixed no-repeat, #f0f4f8`;
+    }
   });
   el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
