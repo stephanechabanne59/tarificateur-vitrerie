@@ -323,7 +323,7 @@ function renderLignes() {
       </div>
       ${extraLigneHtml(l.prestation)}
       <div class="field">
-        <label>Durée d'intervention (heures, décimal — ex. 1,5 pour 1 h 30)</label>
+        <label>Durée d'intervention</label>
         <input type="number" class="lp-duree" min="1.5" step="0.25" value="${l.duree}">
       </div>
       ${state.lignes.length > 1 ? '<button type="button" class="lp-suppr no-print" title="Supprimer cette ligne">✕</button>' : ""}
