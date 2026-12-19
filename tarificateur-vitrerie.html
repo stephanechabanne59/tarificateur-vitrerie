@@ -119,14 +119,16 @@
         <label for="client">Nom du client</label>
         <input type="text" id="client" placeholder="Nom du client" style="width:100%;">
       </div>
-      <div class="field" style="min-width:240px;">
-        <label>Type de client</label>
-        <label style="font-weight:400;"><input type="checkbox" id="type-particulier"> Particulier</label>
-        <label style="font-weight:400;"><input type="checkbox" id="type-entreprise"> Entreprise</label>
-      </div>
-      <div class="field">
-        <label for="ville">Secteur</label>
-        <select id="ville"></select>
+      <div style="display:flex; gap:6px; flex:2; min-width:0;">
+        <div class="field" style="min-width:200px;">
+          <label>Type de client</label>
+          <label style="font-weight:400;"><input type="checkbox" id="type-particulier"> Particulier</label>
+          <label style="font-weight:400;"><input type="checkbox" id="type-entreprise"> Entreprise</label>
+        </div>
+        <div class="field">
+          <label for="ville">Secteur</label>
+          <select id="ville"></select>
+        </div>
       </div>
       <div class="field" style="flex:0 0 auto; min-width:0;">
         <label for="frais-deplacement">Zone de déplacement</label>
