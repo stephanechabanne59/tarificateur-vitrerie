@@ -248,6 +248,17 @@
         <h4>Frais de déplacement par ville (un couple « VILLE; tarif € » par ligne, par secteur)</h4>
         <div id="frais-villes"></div>
       </div>
+      <div class="cadre">
+        <h4>Taux de marge brute par tranche</h4>
+        <table class="tab-tarif" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+          <thead>
+            <tr style="border-bottom:2px solid #0f4c81;">
+              <th>Marge min (%)</th><th>Marge max (%)</th><th>Couleur</th><th>Nom</th>
+            </tr>
+          </thead>
+          <tbody id="marges-tranches-body"></tbody>
+        </table>
+      </div>
       <div style="margin-top:20px; max-width:300px;">
         <label for="liste-par">Devis réalisé par (un nom par ligne)</label>
         <textarea id="liste-par" rows="5" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
@@ -303,6 +314,11 @@ const TARIFS = {
   tvaEntreprise: 20,
   coutHoraireMS: 17,
   coutHoraireConsommables: 15.6,
+  margesTranches: [
+    { min: 0, max: 25, couleur: "#f8cbcb", nom: "rouge" },
+    { min: 25, max: 35, couleur: "#ffe0b2", nom: "orange" },
+    { min: 35, max: 100, couleur: "#c8e6c9", nom: "vert" }
+  ],
   villesFrais: {
     "armentières": [
       ["ARMENTIERES", 25], ["BOIS GRENIER", 25], ["LA CHAPELLE D ARMENTIERES", 25],
@@ -471,6 +487,7 @@ function renderTarifs() {
   renderVilleIntervention();
   { const sel = el("frais-deplacement"); sel.innerHTML = '<option value="" selected>—</option>' + sel.innerHTML; sel.value = ""; }
   renderFraisVillesParams();
+  renderMargesTranches();
   el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
@@ -547,7 +564,7 @@ function calculer() {
       <td>${eur.format(l._tarifAff)}</td>
       <td>${eur.format(l._frais)}</td>
       <td style="font-weight:700;">${eur.format(l._tarifTTC)}</td>
-      <td style="background-color:${l._marge < 25 ? "#f8cbcb" : (l._marge > 35 ? "#c8e6c9" : "#ffe0b2")}; font-style: italic;">${l._marge.toFixed(1).replace(".", ",")} %</td>
+      <td style="background-color:${couleurMarge(l._marge)}; font-style: italic;">${l._marge.toFixed(1).replace(".", ",")} %</td>
     </tr>`;
   }).join("");
   el("tab-recap-body").querySelectorAll(".lp-monter").forEach((btn) => {
@@ -636,6 +653,32 @@ el("frais-deplacement").addEventListener("change", (e) => {
   TARIFS.fraisDeplacement = Number(e.target.value) || 0;
   calculer();
 });
+
+function couleurMarge(marge) {
+  const t = (TARIFS.margesTranches || []).find((t) => marge >= (t.min || 0) && marge < (t.max === 100 ? 1000 : t.max));
+  return t ? t.couleur : "#ffe0b2";
+}
+
+function renderMargesTranches() {
+  const body = el("marges-tranches-body");
+  body.innerHTML = TARIFS.margesTranches.map((t, i) => `
+    <tr>
+      <td><input type="number" class="mt-min" data-index="${i}" min="0" max="100" step="1" value="${t.min}" style="width:70px;"></td>
+      <td><input type="number" class="mt-max" data-index="${i}" min="0" max="100" step="1" value="${t.max}" style="width:70px;"></td>
+      <td><input type="color" class="mt-couleur" data-index="${i}" value="${t.couleur}" style="width:44px; padding:0; border:none;"></td>
+      <td><input type="text" class="mt-nom" data-index="${i}" value="${t.nom}" style="width:90px;"></td>
+    </tr>`).join("");
+  body.querySelectorAll("input").forEach((inp) => {
+    inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.index);
+      if (inp.classList.contains("mt-min")) TARIFS.margesTranches[i].min = Number(inp.value) || 0;
+      if (inp.classList.contains("mt-max")) TARIFS.margesTranches[i].max = Number(inp.value) || 0;
+      if (inp.classList.contains("mt-couleur")) TARIFS.margesTranches[i].couleur = inp.value;
+      if (inp.classList.contains("mt-nom")) TARIFS.margesTranches[i].nom = inp.value;
+      calculer();
+    });
+  });
+}
 
 function renderFraisVillesParams() {
   const conteneur = el("frais-villes");
