@@ -664,7 +664,7 @@ function renderVilleIntervention() {
   const listeVilles = TARIFS.villesFrais[(state.ville || "").toLowerCase()];
   if (listeVilles) {
     sel.innerHTML = listeVilles
-      .map(([v, f]) => `<option value="${f}">${v}</option>`).join("");
+      .map(([v, f]) => `<option value="${f}">${v.charAt(0).toUpperCase() + v.slice(1).toLowerCase()}</option>`).join("");
   } else {
     sel.innerHTML = `
       <option value="25">Zone 1 (ville) — 25 €</option>
