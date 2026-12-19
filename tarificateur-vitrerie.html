@@ -120,8 +120,10 @@
     <p class="no-print"><strong>Client :</strong> <span id="print-client"></span> <span id="print-type"></span></p>
     <p class="no-print"><strong>Date :</strong> <span id="print-date"></span> — <strong>Secteur :</strong> <span id="print-ville"></span> — <strong>Devis réalisé par :</strong> <span id="print-par"></span></p>
   </div>
-  <h1 class="no-print">Tarificateur — Prestations de vitrerie</h1>
-  <p class="subtitle no-print">Nett. de vitres (Intérieur + Extérieur), de véranda et de terrasse — une prestation par devis, tarif au temps passé (taux horaire TTC) + frais kilométriques.</p>
+  <h1 class="no-print" style="display:flex; align-items:center; gap:12px;">
+    <img id="logo" src="logo.png" alt="Logo" style="height:48px; display:none;" onerror="this.style.display='none'">
+    Tarificateur — Prestations de vitrerie
+  </h1>
 
   <div class="card">
     <h2>CLIENT</h2>
@@ -203,6 +205,14 @@
           <div>
             <label for="reduction-saisons">Réduction 4 saisons (%)</label>
             <input type="number" id="reduction-saisons" min="0" max="100" step="0.5">
+          </div>
+          <div>
+            <label for="logo-url">Logo (URL ou fichier, ex. logo.png)</label>
+            <input type="text" id="logo-url" placeholder="logo.png" style="width:100%;">
+          </div>
+          <div>
+            <label for="fond-url">Fond de page (URL image ou couleur CSS, ex. fond.jpg / #f0f4f8)</label>
+            <input type="text" id="fond-url" placeholder="laisser vide = fond par défaut" style="width:100%;">
           </div>
         </div>
       </div>
@@ -515,6 +525,18 @@ function renderTarifs() {
   el("ev-seuil").addEventListener("input", (e) => { TARIFS.effetVolume.seuilHeures = Number(e.target.value) || 0; calculer(); });
   el("ev-par-heure").addEventListener("input", (e) => { TARIFS.effetVolume.pctParHeure = Number(e.target.value) || 0; calculer(); });
   el("ev-max").addEventListener("input", (e) => { TARIFS.effetVolume.maxPct = Number(e.target.value) || 0; calculer(); });
+  el("logo-url").addEventListener("input", (e) => {
+    const img = el("logo");
+    const url = e.target.value.trim();
+    if (url) { img.src = url; img.style.display = "block"; } else { img.style.display = "none"; }
+  });
+  el("fond-url").addEventListener("input", (e) => {
+    const v = e.target.value.trim();
+    document.body.style.background = v || "#f0f4f8";
+    if (v && (v.endsWith(".png") || v.endsWith(".jpg") || v.endsWith(".jpeg") || v.endsWith(".gif") || v.endsWith(".webp") || v.startsWith("http"))) {
+      document.body.style.background = `url("${v}") center / cover fixed no-repeat, #f0f4f8`;
+    }
+  });
   el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
@@ -664,7 +686,7 @@ function renderVilleIntervention() {
   const listeVilles = TARIFS.villesFrais[(state.ville || "").toLowerCase()];
   if (listeVilles) {
     sel.innerHTML = listeVilles
-      .map(([v, f]) => `<option value="${f}">${v}</option>`).join("");
+      .map(([v, f]) => `<option value="${f}">${v.charAt(0).toUpperCase() + v.slice(1).toLowerCase()}</option>`).join("");
   } else {
     sel.innerHTML = `
       <option value="25">Zone 1 (ville) — 25 €</option>
