@@ -139,7 +139,7 @@
           <select id="ville"></select>
         </div>
         <div class="field" style="flex:0 0 auto; min-width:0;">
-          <label for="frais-deplacement">Zone de déplacement</label>
+          <label for="frais-deplacement">Ville d'intervention</label>
           <select id="frais-deplacement" style="max-width:100%;">
             <option value="25">Zone 1 (ville) — 25 €</option>
             <option value="35" selected>Zone 2 (-10 kms) — 35 €</option>
@@ -274,7 +274,39 @@ const TARIFS = {
   tva: 10,
   tvaEntreprise: 20,
   coutHoraireMS: 17,
-  coutHoraireConsommables: 15.6
+  coutHoraireConsommables: 15.6,
+  villesFrais: {
+    "armentières": [
+      ["ARMENTIERES", 25], ["BOIS GRENIER", 25], ["LA CHAPELLE D ARMENTIERES", 25],
+      ["COMINES", 45], ["DEULEMONT", 45], ["ERQUINGHEM LYS", 25], ["FRELINGHIEN", 35],
+      ["HOUPLINES", 25], ["LOMPRET", 35], ["NIEPPE", 25], ["PERENCHIES", 35],
+      ["PREMESQUES", 45], ["QUESNOY SUR DEULE", 45], ["WARNETON", 45], ["FLEURBAIX", 35]
+    ],
+    "hazebrouck": [
+      ["BAILLEUL", 35], ["BAVINCHOVE", 35], ["BERTHEN", 35], ["BLARINGHEM", 45],
+      ["BOESCHEPE", 45], ["BOËSEGHEM", 45], ["BORRE", 35], ["CAESTRE", 35],
+      ["CASSEL", 35], ["LE DOULIEU", 35], ["EBBLINGHEM", 35], ["ESTAIRES", 45],
+      ["FLÊTRE", 35], ["GODEWAERSVELDE", 45], ["LA GORGUE", 35], ["HARDIFORT", 45],
+      ["HAZEBROUCK", 25], ["HONDEGHEM", 35], ["LYNDE", 35], ["MERRIS", 25],
+      ["MERVILLE", 45], ["MÉTEREN", 35], ["MORBECQUE", 35], ["NEUF-BERQUIN", 35],
+      ["NOORDPEENE", 45], ["OCHTEZEELE", 45], ["OUDEZEELE", 45], ["OXELAËRE", 45],
+      ["PRADELLES", 35], ["RENESCURE", 45], ["SAINT-JAN-CAPEL", 45], ["SAINTE-MARIE-CAPPEL", 45],
+      ["SERCUS", 35], ["STAPLE", 35], ["STEENBECQUE", 35], ["STEENVOORDE", 45],
+      ["STRAZEELE", 35], ["THIENNES", 45], ["VIEUX-BERQUIN", 35], ["WEMAERS-CAPPEL", 45],
+      ["WINNEZEELE", 45], ["ZERMEZEELE", 45], ["ZUYTPEENE", 45], ["AIRE SUR LA LYS", 45],
+      ["LA COUTURE", 35], ["LAVENTIE", 35], ["LESTREM", 45], ["LORGIES", 45],
+      ["NEUVE-CHAPELLE", 35], ["RICHEBOURG", 45], ["SAILLY SUR LA LYS", 35], ["VIEILLE-CHAPELLE", 35]
+    ],
+    "dunkerque": [
+      ["AMBOUTS-CAPELLE", 45], ["BERGUES", 35], ["BIERNÉ", 45], ["BISSEZEELE", 45],
+      ["BRAY DUNES", 35], ["CAPPELLE LA GRANDE", 25], ["COUDEKERQUE BRANCHE", 25], ["CROCHTE", 45],
+      ["DUNKERQUE", 25], ["GHYVELDE", 35], ["GRANDE SYNTHE", 25], ["HONDSCHOOTE", 45],
+      ["KILLEM", 45], ["LEFFRINCKOUCKE", 35], ["MALO", 25], ["MOËRES", 45],
+      ["OOST-CAPPEL", 45], ["PETITE-SYNTHE", 25], ["QUAËDYPRE", 45], ["REXPOËDE", 45],
+      ["SAINT-POL-SUR-MER", 25], ["WYLDERN SOCX", 45], ["SPYCKER", 45], ["STEENE", 45],
+      ["TETEGHEM COUDEKERQUE VILLAGE", 35], ["UXEM", 45], ["WARHEM", 45], ["WEST-CAPPEL", 45], ["ZUYDCOOTE", 35]
+    ]
+  }
 };
 
 const state = {
@@ -408,7 +440,7 @@ function renderTarifs() {
       </div>`)
     .join("");
   el("duree-min").value = TARIFS.dureeMinimum;
-  el("frais-deplacement").value = TARIFS.fraisDeplacement;
+  renderVilleIntervention();
   el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
@@ -513,6 +545,7 @@ function calculer() {
 
 el("ville").addEventListener("change", (e) => {
   state.ville = e.target.value;
+  renderVilleIntervention();
   calculer();
   majPrestations();
 });
@@ -551,6 +584,23 @@ el("duree-min").addEventListener("input", (e) => {
   TARIFS.dureeMinimum = Number(e.target.value) || 0;
   calculer();
 });
+
+function renderVilleIntervention() {
+  const sel = el("frais-deplacement");
+  const listeVilles = TARIFS.villesFrais[(state.ville || "").toLowerCase()];
+  if (listeVilles) {
+    sel.innerHTML = listeVilles
+      .map(([v, f]) => `<option value="${f}">${v} — ${f} €</option>`).join("");
+  } else {
+    sel.innerHTML = `
+      <option value="25">Zone 1 (ville) — 25 €</option>
+      <option value="35">Zone 2 (-10 kms) — 35 €</option>
+      <option value="45">Zone 3 (11 kms et +) — 45 €</option>`;
+  }
+  sel.value = String(TARIFS.fraisDeplacement);
+  if (sel.value !== String(TARIFS.fraisDeplacement)) sel.selectedIndex = 0;
+  TARIFS.fraisDeplacement = Number(sel.value) || 0;
+}
 
 el("frais-deplacement").addEventListener("change", (e) => {
   TARIFS.fraisDeplacement = Number(e.target.value) || 0;
