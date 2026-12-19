@@ -275,12 +275,29 @@ const TARIFS = {
   tvaEntreprise: 20,
   coutHoraireMS: 17,
   coutHoraireConsommables: 15.6,
-  villesFraisArmentieres: [
-    ["ARMENTIERES", 25], ["BOIS GRENIER", 25], ["LA CHAPELLE D ARMENTIERES", 25],
-    ["COMINES", 45], ["DEULEMONT", 45], ["ERQUINGHEM LYS", 25], ["FRELINGHIEN", 35],
-    ["HOUPLINES", 25], ["LOMPRET", 35], ["NIEPPE", 25], ["PERENCHIES", 35],
-    ["PREMESQUES", 45], ["QUESNOY SUR DEULE", 45], ["WARNETON", 45], ["FLEURBAIX", 35]
-  ]
+  villesFrais: {
+    "armentières": [
+      ["ARMENTIERES", 25], ["BOIS GRENIER", 25], ["LA CHAPELLE D ARMENTIERES", 25],
+      ["COMINES", 45], ["DEULEMONT", 45], ["ERQUINGHEM LYS", 25], ["FRELINGHIEN", 35],
+      ["HOUPLINES", 25], ["LOMPRET", 35], ["NIEPPE", 25], ["PERENCHIES", 35],
+      ["PREMESQUES", 45], ["QUESNOY SUR DEULE", 45], ["WARNETON", 45], ["FLEURBAIX", 35]
+    ],
+    "hazebrouck": [
+      ["BAILLEUL", 35], ["BAVINCHOVE", 35], ["BERTHEN", 35], ["BLARINGHEM", 45],
+      ["BOESCHEPE", 45], ["BOËSEGHEM", 45], ["BORRE", 35], ["CAESTRE", 35],
+      ["CASSEL", 35], ["LE DOULIEU", 35], ["EBBLINGHEM", 35], ["ESTAIRES", 45],
+      ["FLÊTRE", 35], ["GODEWAERSVELDE", 45], ["LA GORGUE", 35], ["HARDIFORT", 45],
+      ["HAZEBROUCK", 25], ["HONDEGHEM", 35], ["LYNDE", 35], ["MERRIS", 25],
+      ["MERVILLE", 45], ["MÉTEREN", 35], ["MORBECQUE", 35], ["NEUF-BERQUIN", 35],
+      ["NOORDPEENE", 45], ["OCHTEZEELE", 45], ["OUDEZEELE", 45], ["OXELAËRE", 45],
+      ["PRADELLES", 35], ["RENESCURE", 45], ["SAINT-JAN-CAPEL", 45], ["SAINTE-MARIE-CAPPEL", 45],
+      ["SERCUS", 35], ["STAPLE", 35], ["STEENBECQUE", 35], ["STEENVOORDE", 45],
+      ["STRAZEELE", 35], ["THIENNES", 45], ["VIEUX-BERQUIN", 35], ["WEMAERS-CAPPEL", 45],
+      ["WINNEZEELE", 45], ["ZERMEZEELE", 45], ["ZUYTPEENE", 45], ["AIRE SUR LA LYS", 45],
+      ["LA COUTURE", 35], ["LAVENTIE", 35], ["LESTREM", 45], ["LORGIES", 45],
+      ["NEUVE-CHAPELLE", 35], ["RICHEBOURG", 45], ["SAILLY SUR LA LYS", 35], ["VIEILLE-CHAPELLE", 35]
+    ]
+  }
 };
 
 const state = {
@@ -561,9 +578,9 @@ el("duree-min").addEventListener("input", (e) => {
 
 function renderVilleIntervention() {
   const sel = el("frais-deplacement");
-  const armentieres = (state.ville || "").toLowerCase() === "armentières";
-  if (armentieres) {
-    sel.innerHTML = TARIFS.villesFraisArmentieres
+  const listeVilles = TARIFS.villesFrais[(state.ville || "").toLowerCase()];
+  if (listeVilles) {
+    sel.innerHTML = listeVilles
       .map(([v, f]) => `<option value="${f}">${v} — ${f} €</option>`).join("");
   } else {
     sel.innerHTML = `
