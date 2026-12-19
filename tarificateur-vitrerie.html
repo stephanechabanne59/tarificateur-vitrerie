@@ -441,6 +441,7 @@ function renderTarifs() {
     .join("");
   el("duree-min").value = TARIFS.dureeMinimum;
   renderVilleIntervention();
+  { const sel = el("frais-deplacement"); sel.innerHTML = '<option value="" selected>—</option>' + sel.innerHTML; sel.value = ""; }
   el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
