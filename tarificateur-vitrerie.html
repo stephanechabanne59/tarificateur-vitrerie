@@ -128,7 +128,7 @@
         <label for="client">Nom du client</label>
         <input type="text" id="client" placeholder="Nom du client" style="width:100%;">
       </div>
-      <div style="display:flex; gap:6px; flex:2; min-width:0;">
+      <div style="display:flex; gap:6px; flex:0 1 auto; min-width:0; max-width:100%;">
         <div class="field" style="min-width:200px;">
           <label>Type de client</label>
           <label style="font-weight:400;"><input type="checkbox" id="type-particulier"> Particulier</label>
@@ -140,7 +140,7 @@
         </div>
         <div class="field" style="flex:0 0 auto; min-width:0;">
           <label for="frais-deplacement">Zone de déplacement</label>
-          <select id="frais-deplacement">
+          <select id="frais-deplacement" style="max-width:100%;">
             <option value="25">Zone 1 (ville) — 25 €</option>
             <option value="35" selected>Zone 2 (-10 kms) — 35 €</option>
             <option value="45">Zone 3 (11 kms et +) — 45 €</option>
