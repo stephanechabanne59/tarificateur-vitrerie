@@ -77,6 +77,8 @@
   .lp-move { border: 1px solid #9ca3af; background: #fff; border-radius: 4px; cursor: pointer; font-size: 0.8rem; line-height: 1; padding: 2px 6px; margin: 1px; }
   .lp-move:hover { background: #e5e7eb; }
   .lp-remise:disabled { background-color: #d1d5db; color: #6b7280; }
+  .cadre { border: 1px solid #c9ddee; border-radius: 8px; padding: 10px 12px; margin-top: 14px; background: #f7fbff; }
+  .cadre h4 { margin: 0 0 8px; font-size: 0.95rem; color: #0f4c81; }
   #btn-ajout-ligne { background: #1e8e3e; color: #fff; font-weight: 700; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
   #btn-ajout-ligne:hover { background: #166b2f; }
   @page { size: A4 landscape; margin: 10mm; }
@@ -191,35 +193,89 @@
   <div class="card no-print">
     <details>
       <summary>Paramètres tarificateur</summary>
-      <div class="bloc-global">
-        <div>
-          <label for="duree-min">Temps passé minimum facturé (h)</label>
-          <input type="number" id="duree-min" min="0" step="0.25">
-        </div>
-        <div>
-          <label for="reduction-saisons">Réduction 4 saisons (%)</label>
-          <input type="number" id="reduction-saisons" min="0" max="100" step="0.5">
-        </div>
-        <div>
-          <label for="taux-tva">Taux de TVA Particulier (%) — détail HT</label>
-          <input type="number" id="taux-tva" min="0" max="100" step="0.1">
-        </div>
-        <div>
-          <label for="taux-tva-entreprise">Taux de TVA Entreprise (%) — détail HT</label>
-          <input type="number" id="taux-tva-entreprise" min="0" max="100" step="0.1">
-        </div>
-        <div>
-          <label for="cout-horaire-ms">Coût horaire MS (€/h)</label>
-          <input type="number" id="cout-horaire-ms" min="0" step="0.5">
-        </div>
-        <div>
-          <label for="cout-horaire-consommables">Cout horaire exploitation (€/h)</label>
-          <input type="number" id="cout-horaire-consommables" min="0" step="0.5">
+      <div class="cadre">
+        <h4>Général</h4>
+        <div class="bloc-global">
+          <div>
+            <label for="duree-min">Temps passé minimum facturé (h)</label>
+            <input type="number" id="duree-min" min="0" step="0.25">
+          </div>
+          <div>
+            <label for="reduction-saisons">Réduction 4 saisons (%)</label>
+            <input type="number" id="reduction-saisons" min="0" max="100" step="0.5">
+          </div>
         </div>
       </div>
-      <div class="supp" id="taux-villes"></div>
-      <div class="supp" id="supplements"></div>
-      <div class="supp" id="temps-unite"></div>
+      <div class="cadre">
+        <h4>Taux de TVA</h4>
+        <div class="bloc-global">
+          <div>
+            <label for="taux-tva">Taux de TVA Particulier (%) — détail HT</label>
+            <input type="number" id="taux-tva" min="0" max="100" step="0.1">
+          </div>
+          <div>
+            <label for="taux-tva-entreprise">Taux de TVA Entreprise (%) — détail HT</label>
+            <input type="number" id="taux-tva-entreprise" min="0" max="100" step="0.1">
+          </div>
+        </div>
+      </div>
+      <div class="cadre">
+        <h4>Coûts horaires</h4>
+        <div class="bloc-global">
+          <div>
+            <label for="cout-horaire-ms">Coût horaire MS (€/h)</label>
+            <input type="number" id="cout-horaire-ms" min="0" step="0.5">
+          </div>
+          <div>
+            <label for="cout-horaire-consommables">Cout horaire exploitation (€/h)</label>
+            <input type="number" id="cout-horaire-consommables" min="0" step="0.5">
+          </div>
+        </div>
+      </div>
+      <div class="cadre">
+        <h4>Taux horaires par secteur</h4>
+        <div class="supp" id="taux-villes"></div>
+      </div>
+      <div class="cadre">
+        <h4>Majorations par prestation (%)</h4>
+        <div class="supp" id="supplements"></div>
+      </div>
+      <div class="cadre">
+        <h4>Temps par unité</h4>
+        <div class="supp" id="temps-unite"></div>
+      </div>
+      <div class="cadre">
+        <h4>Frais de déplacement par ville (un couple « VILLE; tarif € » par ligne, par secteur)</h4>
+        <div id="frais-villes"></div>
+      </div>
+      <div class="cadre">
+        <h4>Décroissance du taux horaire (effet volume)</h4>
+        <table class="tab-tarif" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+          <thead>
+            <tr style="border-bottom:2px solid #0f4c81;">
+              <th>À partir de (h)</th><th>Réduction (% par heure suppl.)</th><th>Réduction max (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="number" id="ev-seuil" min="0" step="0.5" style="width:80px;"></td>
+              <td><input type="number" id="ev-par-heure" min="0" step="0.5" style="width:80px;"></td>
+              <td><input type="number" id="ev-max" min="0" max="100" step="1" style="width:80px;"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cadre">
+        <h4>Taux de marge brute par tranche</h4>
+        <table class="tab-tarif" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+          <thead>
+            <tr style="border-bottom:2px solid #0f4c81;">
+              <th>Marge min (%)</th><th>Marge max (%)</th><th>Couleur</th><th>Nom</th>
+            </tr>
+          </thead>
+          <tbody id="marges-tranches-body"></tbody>
+        </table>
+      </div>
       <div style="margin-top:20px; max-width:300px;">
         <label for="liste-par">Devis réalisé par (un nom par ligne)</label>
         <textarea id="liste-par" rows="5" style="width:100%; font-size:0.9rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;"></textarea>
@@ -275,6 +331,12 @@ const TARIFS = {
   tvaEntreprise: 20,
   coutHoraireMS: 17,
   coutHoraireConsommables: 15.6,
+  effetVolume: { seuilHeures: 3, pctParHeure: 1, maxPct: 5 },
+  margesTranches: [
+    { min: 0, max: 25, couleur: "#f8cbcb", nom: "rouge" },
+    { min: 25, max: 35, couleur: "#ffe0b2", nom: "orange" },
+    { min: 35, max: 100, couleur: "#c8e6c9", nom: "vert" }
+  ],
   villesFrais: {
     "armentières": [
       ["ARMENTIERES", 25], ["BOIS GRENIER", 25], ["LA CHAPELLE D ARMENTIERES", 25],
@@ -329,7 +391,10 @@ function tauxHoraireTTC(prestation, dureeTot, avecSaisons = true) {
   const saisonsCochee = avecSaisons && el("formule-saisons").checked;
   const isVitres = prestation.startsWith("Nett. de vitres");
   const remiseSaisons = (saisonsCochee && isVitres) ? (1 - TARIFS.reductionSaisons / 100) : 1;
-  const remiseDuree = (el("formule-saisons").checked && isVitres) ? 1 : (dureeTot > 6 ? 0.95 : (dureeTot > 3 ? 0.975 : 1));
+  const remiseDuree = (el("formule-saisons").checked && isVitres) ? 1
+    : (dureeTot > TARIFS.effetVolume.seuilHeures
+        ? 1 - Math.min((dureeTot - TARIFS.effetVolume.seuilHeures) * TARIFS.effetVolume.pctParHeure, TARIFS.effetVolume.maxPct) / 100
+        : 1);
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
 }
 
@@ -442,6 +507,14 @@ function renderTarifs() {
   el("duree-min").value = TARIFS.dureeMinimum;
   renderVilleIntervention();
   { const sel = el("frais-deplacement"); sel.innerHTML = '<option value="" selected>—</option>' + sel.innerHTML; sel.value = ""; }
+  renderFraisVillesParams();
+  renderMargesTranches();
+  el("ev-seuil").value = TARIFS.effetVolume.seuilHeures;
+  el("ev-par-heure").value = TARIFS.effetVolume.pctParHeure;
+  el("ev-max").value = TARIFS.effetVolume.maxPct;
+  el("ev-seuil").addEventListener("input", (e) => { TARIFS.effetVolume.seuilHeures = Number(e.target.value) || 0; calculer(); });
+  el("ev-par-heure").addEventListener("input", (e) => { TARIFS.effetVolume.pctParHeure = Number(e.target.value) || 0; calculer(); });
+  el("ev-max").addEventListener("input", (e) => { TARIFS.effetVolume.maxPct = Number(e.target.value) || 0; calculer(); });
   el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
@@ -518,7 +591,7 @@ function calculer() {
       <td>${eur.format(l._tarifAff)}</td>
       <td>${eur.format(l._frais)}</td>
       <td style="font-weight:700;">${eur.format(l._tarifTTC)}</td>
-      <td style="background-color:${l._marge < 25 ? "#f8cbcb" : (l._marge > 35 ? "#c8e6c9" : "#ffe0b2")}; font-style: italic;">${l._marge.toFixed(1).replace(".", ",")} %</td>
+      <td style="background-color:${couleurMarge(l._marge)}; font-style: italic;">${l._marge.toFixed(1).replace(".", ",")} %</td>
     </tr>`;
   }).join("");
   el("tab-recap-body").querySelectorAll(".lp-monter").forEach((btn) => {
@@ -607,6 +680,52 @@ el("frais-deplacement").addEventListener("change", (e) => {
   TARIFS.fraisDeplacement = Number(e.target.value) || 0;
   calculer();
 });
+
+function couleurMarge(marge) {
+  const t = (TARIFS.margesTranches || []).find((t) => marge >= (t.min || 0) && marge < (t.max === 100 ? 1000 : t.max));
+  return t ? t.couleur : "#ffe0b2";
+}
+
+function renderMargesTranches() {
+  const body = el("marges-tranches-body");
+  body.innerHTML = TARIFS.margesTranches.map((t, i) => `
+    <tr>
+      <td><input type="number" class="mt-min" data-index="${i}" min="0" max="100" step="1" value="${t.min}" style="width:70px;"></td>
+      <td><input type="number" class="mt-max" data-index="${i}" min="0" max="100" step="1" value="${t.max}" style="width:70px;"></td>
+      <td><input type="color" class="mt-couleur" data-index="${i}" value="${t.couleur}" style="width:44px; padding:0; border:none;"></td>
+      <td><input type="text" class="mt-nom" data-index="${i}" value="${t.nom}" style="width:90px;"></td>
+    </tr>`).join("");
+  body.querySelectorAll("input").forEach((inp) => {
+    inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.index);
+      if (inp.classList.contains("mt-min")) TARIFS.margesTranches[i].min = Number(inp.value) || 0;
+      if (inp.classList.contains("mt-max")) TARIFS.margesTranches[i].max = Number(inp.value) || 0;
+      if (inp.classList.contains("mt-couleur")) TARIFS.margesTranches[i].couleur = inp.value;
+      if (inp.classList.contains("mt-nom")) TARIFS.margesTranches[i].nom = inp.value;
+      calculer();
+    });
+  });
+}
+
+function renderFraisVillesParams() {
+  const conteneur = el("frais-villes");
+  conteneur.innerHTML = Object.keys(TARIFS.villesFrais).map((secteur) => `
+    <div style="margin-bottom:10px; max-width:420px;">
+      <label for="frais-${secteur}">Secteur : ${secteur}</label>
+      <textarea id="frais-${secteur}" rows="6" data-secteur="${secteur}" style="width:100%; font-size:0.85rem; padding:6px 8px; border:1px solid #d1d5db; border-radius:6px;">${TARIFS.villesFrais[secteur].map(([v, f]) => `${v}; ${f}`).join("\n")}</textarea>
+    </div>`).join("");
+  conteneur.querySelectorAll("textarea").forEach((ta) => {
+    ta.addEventListener("input", () => {
+      const secteur = ta.dataset.secteur;
+      TARIFS.villesFrais[secteur] = ta.value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+        const parts = l.split(";");
+        return [parts[0].trim().toUpperCase(), Number(parts[1]) || 0];
+      });
+      renderVilleIntervention();
+      calculer();
+    });
+  });
+}
 
 
 el("reduction-saisons").addEventListener("input", (e) => {
