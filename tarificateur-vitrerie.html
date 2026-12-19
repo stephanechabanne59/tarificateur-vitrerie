@@ -80,6 +80,15 @@
   #btn-ajout-ligne { background: #1e8e3e; color: #fff; font-weight: 700; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
   #btn-ajout-ligne:hover { background: #166b2f; }
   @page { size: A4 landscape; margin: 10mm; }
+  @media (max-width: 768px) {
+    body { padding: 12px 8px; }
+    .container { max-width: 100%; }
+    .card { padding: 12px; overflow-x: auto; }
+    .row { gap: 10px; }
+    .field { min-width: 140px; }
+    .ligne-prestation { gap: 10px; }
+    table.tab-tarif { font-size: 0.75rem; }
+  }
   @media print {
     body { background: #fff; }
     .container { max-width: 100%; }
