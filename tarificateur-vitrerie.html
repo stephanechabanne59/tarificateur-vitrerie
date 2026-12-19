@@ -157,7 +157,7 @@
       <thead>
         <tr style="border-bottom:2px solid #0f4c81;">
           <th></th><th>Prestation</th><th>Nombre d'heures</th><th>Remise (%)</th><th>Tarif prestation</th>
-          <th>Frais déplacement</th><th style="font-weight:700;">TOTAL TTC</th>
+          <th>Frais déplacement</th><th style="font-weight:700;">TOTAL TTC</th><th>Taux de marge</th>
         </tr>
       </thead>
       <tbody id="tab-recap-body"></tbody>
@@ -440,6 +440,9 @@ function calculer() {
     l._remise = arrondiSupTranche05(tarif) - l._tarifAff;
     l._frais = fraisUnitaire;
     l._tarifTTC = l._tarifAff + l._frais;
+    const baseHT = l._tarifAff + l._frais;
+    const coutHoraire = (TARIFS.coutHoraireMS || 0) + (TARIFS.coutHoraireConsommables || 0);
+    l._marge = baseHT > 0 ? ((baseHT - coutHoraire * dureeFacturee) / baseHT) * 100 : 0;
     prestations += tarif;
     prestationsAff += tarifAff;
     remiseAff += l._remise;
@@ -462,6 +465,7 @@ function calculer() {
       <td>${eur.format(l._tarifAff)}</td>
       <td>${eur.format(l._frais)}</td>
       <td style="font-weight:700;">${eur.format(l._tarifTTC)}</td>
+      <td>${l._marge.toFixed(1).replace(".", ",")} %</td>
     </tr>`;
   }).join("");
   el("tab-recap-body").querySelectorAll(".lp-monter").forEach((btn) => {
