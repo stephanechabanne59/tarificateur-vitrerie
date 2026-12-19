@@ -319,11 +319,11 @@ function renderLignes() {
         <label>Nature de la prestation</label>
         <select class="lp-prestation">${TARIFS.prestations.map((p) => `<option value="${p}"${p === l.prestation ? " selected" : ""}>${p}</option>`).join("")}</select>
       </div>
+      ${extraLigneHtml(l.prestation)}
       <div class="field">
         <label>Durée d'intervention (heures, décimal — ex. 1,5 pour 1 h 30)</label>
         <input type="number" class="lp-duree" min="1.5" step="0.25" value="${l.duree}">
       </div>
-      ${extraLigneHtml(l.prestation)}
       ${state.lignes.length > 1 ? '<button type="button" class="lp-suppr no-print" title="Supprimer cette ligne">✕</button>' : ""}
     </div>`).join("");
   conteneur.querySelectorAll(".ligne-prestation").forEach((ligneEl) => {
