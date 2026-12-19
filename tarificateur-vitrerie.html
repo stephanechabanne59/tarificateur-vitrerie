@@ -249,6 +249,23 @@
         <div id="frais-villes"></div>
       </div>
       <div class="cadre">
+        <h4>Décroissance du taux horaire (effet volume)</h4>
+        <table class="tab-tarif" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+          <thead>
+            <tr style="border-bottom:2px solid #0f4c81;">
+              <th>À partir de (h)</th><th>Réduction (% par heure suppl.)</th><th>Réduction max (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="number" id="ev-seuil" min="0" step="0.5" style="width:80px;"></td>
+              <td><input type="number" id="ev-par-heure" min="0" step="0.5" style="width:80px;"></td>
+              <td><input type="number" id="ev-max" min="0" max="100" step="1" style="width:80px;"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cadre">
         <h4>Taux de marge brute par tranche</h4>
         <table class="tab-tarif" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
           <thead>
@@ -314,6 +331,7 @@ const TARIFS = {
   tvaEntreprise: 20,
   coutHoraireMS: 17,
   coutHoraireConsommables: 15.6,
+  effetVolume: { seuilHeures: 3, pctParHeure: 1, maxPct: 5 },
   margesTranches: [
     { min: 0, max: 25, couleur: "#f8cbcb", nom: "rouge" },
     { min: 25, max: 35, couleur: "#ffe0b2", nom: "orange" },
@@ -373,7 +391,10 @@ function tauxHoraireTTC(prestation, dureeTot, avecSaisons = true) {
   const saisonsCochee = avecSaisons && el("formule-saisons").checked;
   const isVitres = prestation.startsWith("Nett. de vitres");
   const remiseSaisons = (saisonsCochee && isVitres) ? (1 - TARIFS.reductionSaisons / 100) : 1;
-  const remiseDuree = (el("formule-saisons").checked && isVitres) ? 1 : (dureeTot > 6 ? 0.95 : (dureeTot > 3 ? 0.975 : 1));
+  const remiseDuree = (el("formule-saisons").checked && isVitres) ? 1
+    : (dureeTot > TARIFS.effetVolume.seuilHeures
+        ? 1 - Math.min((dureeTot - TARIFS.effetVolume.seuilHeures) * TARIFS.effetVolume.pctParHeure, TARIFS.effetVolume.maxPct) / 100
+        : 1);
   return base * (1 + maj / 100) * bonusEntreprise * remiseSaisons * remiseDuree;
 }
 
@@ -488,6 +509,12 @@ function renderTarifs() {
   { const sel = el("frais-deplacement"); sel.innerHTML = '<option value="" selected>—</option>' + sel.innerHTML; sel.value = ""; }
   renderFraisVillesParams();
   renderMargesTranches();
+  el("ev-seuil").value = TARIFS.effetVolume.seuilHeures;
+  el("ev-par-heure").value = TARIFS.effetVolume.pctParHeure;
+  el("ev-max").value = TARIFS.effetVolume.maxPct;
+  el("ev-seuil").addEventListener("input", (e) => { TARIFS.effetVolume.seuilHeures = Number(e.target.value) || 0; calculer(); });
+  el("ev-par-heure").addEventListener("input", (e) => { TARIFS.effetVolume.pctParHeure = Number(e.target.value) || 0; calculer(); });
+  el("ev-max").addEventListener("input", (e) => { TARIFS.effetVolume.maxPct = Number(e.target.value) || 0; calculer(); });
   el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
