@@ -274,7 +274,13 @@ const TARIFS = {
   tva: 10,
   tvaEntreprise: 20,
   coutHoraireMS: 17,
-  coutHoraireConsommables: 15.6
+  coutHoraireConsommables: 15.6,
+  villesFraisArmentieres: [
+    ["ARMENTIERES", 25], ["BOIS GRENIER", 25], ["LA CHAPELLE D ARMENTIERES", 25],
+    ["COMINES", 45], ["DEULEMONT", 45], ["ERQUINGHEM LYS", 25], ["FRELINGHIEN", 35],
+    ["HOUPLINES", 25], ["LOMPRET", 35], ["NIEPPE", 25], ["PERENCHIES", 35],
+    ["PREMESQUES", 45], ["QUESNOY SUR DEULE", 45], ["WARNETON", 45], ["FLEURBAIX", 35]
+  ]
 };
 
 const state = {
@@ -408,7 +414,7 @@ function renderTarifs() {
       </div>`)
     .join("");
   el("duree-min").value = TARIFS.dureeMinimum;
-  el("frais-deplacement").value = TARIFS.fraisDeplacement;
+  renderVilleIntervention();
   el("reduction-saisons").value = TARIFS.reductionSaisons;
   el("taux-tva").value = TARIFS.tva;
   el("taux-tva-entreprise").value = TARIFS.tvaEntreprise;
@@ -513,6 +519,7 @@ function calculer() {
 
 el("ville").addEventListener("change", (e) => {
   state.ville = e.target.value;
+  renderVilleIntervention();
   calculer();
   majPrestations();
 });
@@ -551,6 +558,23 @@ el("duree-min").addEventListener("input", (e) => {
   TARIFS.dureeMinimum = Number(e.target.value) || 0;
   calculer();
 });
+
+function renderVilleIntervention() {
+  const sel = el("frais-deplacement");
+  const armentieres = (state.ville || "").toLowerCase() === "armentières";
+  if (armentieres) {
+    sel.innerHTML = TARIFS.villesFraisArmentieres
+      .map(([v, f]) => `<option value="${f}">${v} — ${f} €</option>`).join("");
+  } else {
+    sel.innerHTML = `
+      <option value="25">Zone 1 (ville) — 25 €</option>
+      <option value="35">Zone 2 (-10 kms) — 35 €</option>
+      <option value="45">Zone 3 (11 kms et +) — 45 €</option>`;
+  }
+  sel.value = String(TARIFS.fraisDeplacement);
+  if (sel.value !== String(TARIFS.fraisDeplacement)) sel.selectedIndex = 0;
+  TARIFS.fraisDeplacement = Number(sel.value) || 0;
+}
 
 el("frais-deplacement").addEventListener("change", (e) => {
   TARIFS.fraisDeplacement = Number(e.target.value) || 0;
