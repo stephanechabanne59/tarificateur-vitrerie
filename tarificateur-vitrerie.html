@@ -466,7 +466,7 @@ function calculer() {
       <td>${eur.format(l._tarifAff)}</td>
       <td>${eur.format(l._frais)}</td>
       <td style="font-weight:700;">${eur.format(l._tarifTTC)}</td>
-      <td style="background-color:${l._marge < 40 ? "#f8cbcb" : (l._marge > 55 ? "#c8e6c9" : "#ffe0b2")};">${l._marge.toFixed(1).replace(".", ",")} %</td>
+      <td style="background-color:${l._marge < 40 ? "#f8cbcb" : (l._marge > 55 ? "#c8e6c9" : "#ffe0b2")}; font-style: italic;">${l._marge.toFixed(1).replace(".", ",")} %</td>
     </tr>`;
   }).join("");
   el("tab-recap-body").querySelectorAll(".lp-monter").forEach((btn) => {
