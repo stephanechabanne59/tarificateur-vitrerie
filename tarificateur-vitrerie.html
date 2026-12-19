@@ -440,7 +440,8 @@ function calculer() {
     l._remise = arrondiSupTranche05(tarif) - l._tarifAff;
     l._frais = fraisUnitaire;
     l._tarifTTC = l._tarifAff + l._frais;
-    const baseHT = l._tarifAff + l._frais;
+    const tauxTVALigne = el("type-entreprise").checked ? TARIFS.tvaEntreprise : TARIFS.tva;
+    const baseHT = l._tarifTTC / (1 + tauxTVALigne / 100);
     const coutHoraire = (TARIFS.coutHoraireMS || 0) + (TARIFS.coutHoraireConsommables || 0);
     l._marge = baseHT > 0 ? ((baseHT - coutHoraire * dureeFacturee) / baseHT) * 100 : 0;
     prestations += tarif;
