@@ -106,7 +106,9 @@
   @media print {
     body { background: #fff; padding: 0; }
     .card { overflow: visible; }
-    table.tab-tarif { width: 100%; table-layout: auto; }
+    table.tab-tarif { width: 100%; table-layout: auto; display: table; }
+    table.tab-tarif tr { display: table-row; }
+    table.tab-tarif th, table.tab-tarif td { display: table-cell; white-space: normal; }
     table.tab-tarif input { width: auto; }
     .no-print { display: none !important; }
     .print-only { display: block; margin-bottom: 16px; }
