@@ -306,7 +306,7 @@ const TARIFS = {
     "Nett. de vitres (Intérieur + Extérieur)",
     "Nett. de vitres (intérieur)",
     "Nett. de vitres (extérieur)",
-    "Nettoyage de véranda",
+    "Nettoyage de véranda (toit)",
     "Nettoyage de véranda (vitres)",
     "Nettoyage de pergola",
     "Nettoyage de terrasse",
@@ -322,7 +322,7 @@ const TARIFS = {
   },
   majoration: {
     "Nett. de vitres (Intérieur + Extérieur)": 0,
-    "Nettoyage de véranda": 10,
+    "Nettoyage de véranda (toit)": 10,
     "Nettoyage de véranda (vitres)": 10,
     "Nettoyage de pergola": 10,
     "Nettoyage de terrasse": 15,
@@ -332,7 +332,7 @@ const TARIFS = {
     "Nett. de vitres (Intérieur + Extérieur)": 12,
     "Nett. de vitres (intérieur)": 6,
     "Nett. de vitres (extérieur)": 6,
-    "Nettoyage de véranda": 1.25,
+    "Nettoyage de véranda (toit)": 1.25,
     "Nettoyage de véranda (vitres)": 6,
     "Nettoyage de pergola": 1.25,
     "Nettoyage de terrasse": 1.5
@@ -429,7 +429,7 @@ function extraLigneHtml(prestation) {
       <div class="field lp-calc"><label>Temps estimé</label><input type="text" class="lp-temps champ-vert" readonly value="0"></div>
     </div>`;
   }
-  if (prestation === "Nettoyage de véranda" || prestation === "Nettoyage de pergola" || prestation === "Nettoyage de terrasse" || prestation === "Nettoyage de persiennes") {
+  if (prestation === "Nettoyage de véranda (toit)" || prestation === "Nettoyage de pergola" || prestation === "Nettoyage de terrasse" || prestation === "Nettoyage de persiennes") {
     return `<div class="lp-extra">
       <span class="aide-label">Aide à la décision</span>
       <div class="field"><label>m²</label><input type="number" class="lp-qte champ-vert" min="0" step="0.5" value="0"></div>
